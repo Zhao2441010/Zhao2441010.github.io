@@ -1,2 +1,14 @@
+# 环境与日志
+*.log
+.env
+.env.local
+.env.*.local
+
+# 依赖
 node_modules
+
+# vuepress 缓存与构建相关
 docs/.vuepress/dist/
+docs/.vuepress/.temp/
+docs/.vuepress/.cache/
+

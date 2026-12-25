@@ -1,1 +1,0 @@
-export const sidebar = {"locales":{"/":{"/demo/":{"items":["","foo","bar"],"prefix":"/demo/"}}},"auto":{},"home":{}}
