@@ -1,4 +1,4 @@
-name: Deploy Docs
+name: Deploy Docs to Branch
 
 on:
   push:
@@ -6,16 +6,18 @@ on:
       - main
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
+  group: deploy-docs
   cancel-in-progress: false
 
+env:
+  # 仓库为 Zhao2441010.github.io，使用根路径
+  VUEPRESS_BASE: /
+
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -36,22 +38,14 @@ jobs:
 
       - name: Build docs
         env:
-          # 用户仓库 <用户名>.github.io：用 /
-          # 普通项目仓库：用 /<仓库名>/
-          VUEPRESS_BASE: /<仓库名>/
+          VUEPRESS_BASE: ${{ env.VUEPRESS_BASE }}
         run: pnpm docs:build
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: docs/.vuepress/dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs/.vuepress/dist
+          publish_branch: gh-pages
+          force_orphan: true
+          enable_jekyll: false
