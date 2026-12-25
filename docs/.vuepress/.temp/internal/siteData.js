@@ -1,0 +1,1 @@
+export const siteData = JSON.parse("{\"base\":\"/\",\"lang\":\"zh-CN\",\"title\":\"Zhao05知识库\",\"description\":\"Zhao05知识库\",\"head\":[[\"link\",{\"rel\":\"icon\",\"type\":\"image/png\",\"href\":\"https://theme-plume.vuejs.press/favicon-32x32.png\"}]],\"locales\":{\"/\":{\"lang\":\"zh-CN\",\"title\":\"Zhao05知识库\",\"description\":\"Zhao05知识库\"}}}")
