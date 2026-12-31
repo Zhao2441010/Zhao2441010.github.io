@@ -2,6 +2,20 @@
 
 网站使用 [vuepress](https://vuepress.vuejs.org/) 和 [vuepress-theme-plume](https://github.com/pengzhanbo/vuepress-theme-plume) 构建生成。
 
+## 依赖版本
+
+2026-12-30 核对 npm 官方仓库，Plume 的 `latest` 与项目锁定版本一致。
+
+| 依赖 | 项目版本或要求 |
+| --- | --- |
+| vuepress-theme-plume | `1.0.0-rc.221` |
+| vuepress、@vuepress/bundler-vite | `2.0.0-rc.33` |
+| Vue | `3.5.48`（锁文件） |
+| pnpm | `12.10.1` |
+| Node.js | `^22.12.0 || >=24.0.0` |
+
+升级前运行 `npm view vuepress-theme-plume@latest version peerDependencies.vuepress engines.node`，核对目标版本对 VuePress 和 Node.js 的要求。升级后检查 [package.json](./package.json) 和 [pnpm-lock.yaml](./pnpm-lock.yaml)，再分别验证 Lite 和 Pro 构建。
+
 ## Install
 
 ```sh
@@ -17,7 +31,9 @@ pnpm docs:dev
 pnpm docs:build
 # 本地预览生产服务
 pnpm docs:preview
-# 更新 vuepress 和主题
+# 查看当前安装的主题与构建工具版本
+pnpm list vuepress-theme-plume vuepress @vuepress/bundler-vite --depth 0
+# 需要联动更新 VuePress 和主题时使用
 pnpm vp-update
 ```
 

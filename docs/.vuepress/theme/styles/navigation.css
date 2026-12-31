@@ -1,0 +1,76 @@
+.site-shell {
+  --header-height: 64px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: var(--header-height);
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg);
+}
+
+.site-shell :is(a, button, summary) {
+  color: inherit;
+  cursor: pointer;
+}
+
+.site-shell :is(a, button, summary):hover { text-decoration: underline; }
+.site-shell :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--header-height);
+  z-index: 10;
+  background: var(--vp-c-bg);
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.site-header nav, .domain-menu, #domains {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.site-header nav {
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 4vw;
+  gap: clamp(16px, 2.2vw, 36px);
+  white-space: nowrap;
+}
+
+.domain-menu { flex: 1; }
+#domains { flex: 1; justify-content: space-evenly; }
+.brand { font-weight: 600; font-size: 18px; }
+.site-header :is(a, button, summary) { display: block; line-height: 44px; }
+.site-header .mobile { display: none; }
+
+.site-header dialog {
+  padding: 0;
+  border: 1px solid var(--vp-c-divider);
+  color: inherit;
+  background: var(--vp-c-bg);
+  margin: auto;
+}
+
+.site-header dialog::backdrop { background: rgb(0 0 0 / 30%); }
+.site-header dialog > div { padding: 24px; }
+.site-header .close { float: right; width: 40px; font-size: 24px; }
+.site-header .search { width: min(90vw, 560px); border-radius: 8px; }
+.search input {
+  padding: 8px;
+  width: calc(100% - 48px);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+}
+.search p { margin: 24px 0; }
+.site-header .drawer { margin-right: 0; height: 100%; max-height: 100%; width: min(85vw, 320px); }
+.drawer > div { min-height: 100%; }
+.drawer details a { padding-left: 20px; }
+.drawer summary { display: list-item; }
+@media (max-width: 900px) {
+  .site-header .desktop, .site-header #domains { display: none !important; }
+  .site-header .mobile { display: block; }
+}
