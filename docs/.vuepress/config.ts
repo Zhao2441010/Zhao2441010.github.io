@@ -1,30 +1,30 @@
-/**
- * 查看以下文档了解主题配置
- * - @see https://theme-plume.vuejs.press/config/intro/ 配置说明
- * - @see https://theme-plume.vuejs.press/config/theme/ 主题配置项
- *
- * 请注意，对此文件的修改都会重启 vuepress 服务。
- * 部分配置项的更新没有必要重启 vuepress 服务，建议请在 `.vuepress/config.ts` 文件中配置
- *
- * 特别的，请不要在两个配置文件中重复配置相同的项，当前文件的配置项会被覆盖
- */
-
+import { resolve } from 'node:path'
 import { viteBundler } from '@vuepress/bundler-vite'
 import { defineUserConfig } from 'vuepress'
 import { plumeTheme } from 'vuepress-theme-plume'
 
+const base = process.env.VUEPRESS_BASE === '/Pro/' ? '/Pro/' : '/'
+// 按 CLI 子命令区分开发和构建，避免外部 NODE_ENV 让两者共用清理目录。
+const target = process.argv[2] === 'dev' ? 'dev' : base === '/Pro/' ? 'pro' : 'lite'
+
 export default defineUserConfig({
-  base: '/',
+  base,
+  temp: resolve(import.meta.dirname, '.temp', target),
+  cache: resolve(import.meta.dirname, '.cache', target),
   lang: 'zh-CN',
   title: 'Zhao05知识库',
   description: 'Zhao05知识库',
-
-  head: [
-    ['link', { rel: 'icon', type: 'image/png', href: 'https://theme-plume.vuejs.press/favicon-32x32.png' }],
-  ],
-
-  bundler: viteBundler(),
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: base + 'plume.svg' }]],
+  pagePatterns: ['**/*.md', '!.vuepress/**', '!node_modules/**', '!demo/**', '!blog/catalog-1/**'],
+  bundler: viteBundler({
+    viteOptions: {
+      server: {
+        watch: {
+          ignored: ['**/.vuepress/dist/**', '**/.vuepress/.temp/{lite,pro}/**', '**/.vuepress/.cache/{lite,pro}/**'],
+        },
+      },
+    },
+  }),
   shouldPrefetch: false,
-
-  theme: plumeTheme(),
+  theme: plumeTheme({ search: false }),
 })
