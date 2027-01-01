@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import VersionLink from './components/VersionLink.vue'
-import { ref } from 'vue'
-import { useRouter } from 'vuepress/client'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vuepress/client'
 import SiteHeader from './components/SiteHeader.vue'
 import { useVersion } from './useVersion'
 
 const header = ref<InstanceType<typeof SiteHeader>>()
 const router = useRouter()
+const route = useRoute()
+const ready = ref(false)
+onMounted(() => { ready.value = true })
+const invalidPage = computed(() => ready.value && /^\/(?:Pro\/)?blog\/page(?:\/|$)/.test(route.path))
 const { versionPath, needsReload } = useVersion()
 function goBack() {
   if (window.history.state?.back) router.back()
@@ -19,7 +23,8 @@ function goBack() {
   <div class="site-shell">
     <SiteHeader ref="header" />
     <main>
-      <h1>404 · 页面不存在</h1>
+      <h1>404 · {{ invalidPage ? '当前分页不存在' : '页面不存在' }}</h1>
+      <VersionLink v-if="invalidPage" to="/blog/">返回博客列表</VersionLink>
       <button @click="goBack">返回上一页</button>
       <VersionLink to="/">返回首页</VersionLink>
       <button @click="header?.openSearch()">搜索</button>

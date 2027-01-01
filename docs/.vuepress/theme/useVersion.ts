@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useSiteData } from 'vuepress/client'
 
 const prefix = /^(?:\/Pro(?=\/|$))+/
@@ -7,7 +7,10 @@ export function useVersion() {
   const route = useRoute()
   const site = useSiteData()
   // 独立 Pro 构建由 Vue Router 处理 base，根路径开发服务保留完整路径。
-  const prefixed = computed(() => prefix.test(route.path))
+  // 静态 404 首屏来自当前构建。挂载后才按实际请求识别跨版本路径。
+  const ready = ref(__VUEPRESS_DEV__)
+  onMounted(() => { ready.value = true })
+  const prefixed = computed(() => ready.value && prefix.test(route.path))
   const pro = computed(() => site.value.base === '/Pro/' || prefixed.value)
   const alternate = computed(() => {
     const path = route.path.replace(prefix, '').replace(/^\/+/, '')
