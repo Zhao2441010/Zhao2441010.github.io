@@ -76,9 +76,7 @@ export function useReading(articleId: Ref<string | undefined>) {
     const el = pane.value
     const content = body.value
     if (!articleId.value || !content || !el) return
-    // 等正文插图具有实际尺寸后再按比例或锚点定位。切换文章时丢弃旧请求。
-    const images = Array.from(content.querySelectorAll('img'))
-    if (images.length) await Promise.allSettled(images.map(image => image.decode()))
+    // 插图已在构建时预留尺寸，定位无需等待网络或解码。
     if (request !== revision || content !== body.value) return
     activeId = articleId.value
     elements = Array.from(content.querySelectorAll<HTMLElement>('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]'))

@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { useBackground } from './useBackground'
 import { usePageData } from 'vuepress/client'
 import SiteHeader from './components/SiteHeader.vue'
 
 const page = usePageData()
+const image = useBackground()
 </script>
 
 <template>
-  <div class="site-shell">
+  <div class="site-shell" :class="{ illustrated: image }">
+    <div v-if="image" class="panorama" aria-hidden="true" :style="{ backgroundImage: 'url(' + image + ')' }" />
     <SiteHeader />
     <main class="resume">
       <h1 class="article-title">{{ page.title }}</h1>

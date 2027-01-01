@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { match, type Entry } from '../search'
+import { searchUrl } from '@temp/resources.js'
 import VersionLink from './VersionLink.vue'
 
 const dialog = ref<HTMLDialogElement>()
@@ -17,7 +18,9 @@ async function open() {
   if (entries.value) return
   failed.value = false
   try {
-    entries.value = (await import('@temp/knowledge-search.json')).default
+    const response = await fetch(searchUrl)
+    if (!response.ok) throw new Error('搜索索引不可用')
+    entries.value = await response.json()
   }
   catch { failed.value = true }
 }

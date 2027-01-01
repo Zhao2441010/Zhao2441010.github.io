@@ -12,10 +12,6 @@ concurrency:
   group: deploy-docs
   cancel-in-progress: false
 
-env:
-  # 仓库为 Zhao2441010.github.io，使用根路径
-  VUEPRESS_BASE: /
-
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -36,16 +32,31 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build docs
+      - name: Check public content
+        run: node scripts/check-deploy.mjs inputs
+
+      - name: Build Lite
         env:
-          VUEPRESS_BASE: ${{ env.VUEPRESS_BASE }}
-        run: pnpm docs:build
+          VUEPRESS_BASE: /
+        run: pnpm docs:build --dest .deploy/lite
+
+      - name: Build Pro
+        env:
+          VUEPRESS_BASE: /Pro/
+        run: pnpm docs:build --dest .deploy/pro
+
+      - name: Assemble site
+        run: node scripts/assemble-site.mjs
+
+      - name: Verify both versions before publishing
+        run: node scripts/check-deploy.mjs .deploy/site
 
       - name: Deploy to gh-pages
+        if: success()
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./docs/.vuepress/dist
+          publish_dir: ./.deploy/site
           publish_branch: gh-pages
           force_orphan: true
           enable_jekyll: false

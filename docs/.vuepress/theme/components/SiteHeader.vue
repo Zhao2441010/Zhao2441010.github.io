@@ -1,18 +1,17 @@
 <script setup lang="ts">
 import VersionLink from './VersionLink.vue'
 import SearchPanel from './SearchPanel.vue'
+import ThemeToggle from './ThemeToggle.vue'
 import { nextTick, onMounted, onUnmounted, ref, useSlots, watch, watchPostEffect } from 'vue'
 import { requestDirectory, useKnowledgeMenu } from '../useKnowledgeMenu'
 import { useVersion } from '../useVersion'
 import { useRoute, useRouter, useSiteData } from 'vuepress/client'
-import { useDarkMode } from 'vuepress-theme-plume/composables'
 import { domains } from '../../navbar'
 
 const props = defineProps<{ blog?: boolean }>()
 const site = useSiteData()
 const route = useRoute()
 const router = useRouter()
-const dark = useDarkMode()
 const { pro, alternate, versionPath, needsReload } = useVersion()
 const {
   expanded, setExpanded, preferredDirectory, setPreferredDirectory, requestedDirectory,
@@ -131,7 +130,7 @@ defineExpose({ openSearch, openDirectory })
         搜索
       </button>
       <a class="desktop" :href="alternate">{{ pro ? 'Lite' : 'Pro' }}</a>
-      <button class="desktop" @click="dark = !dark">明暗切换</button>
+      <ThemeToggle class="desktop" />
       <VersionLink class="desktop" to="/resume/">个人简历</VersionLink>
       <VersionLink class="mobile" to="/" aria-label="返回首页">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -159,7 +158,7 @@ defineExpose({ openSearch, openDirectory })
           </details>
           <VersionLink to="/blog/" @click="closeDialogs">博客</VersionLink>
           <a :href="alternate" @click.exact.prevent="switchMobileVersion">{{ pro ? 'Lite' : 'Pro' }}</a>
-          <button @click="dark = !dark">明暗切换</button>
+          <ThemeToggle />
           <VersionLink to="/resume/" @click="closeDialogs">个人简历</VersionLink>
         </div>
       </div>
