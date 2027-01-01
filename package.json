@@ -15,7 +15,9 @@
   },
   "devDependencies": {
     "@vuepress/bundler-vite": "2.0.0-rc.33",
+    "cheerio": "1.2.0",
     "http-server": "^14.1.1",
+    "js-yaml": "5.6.1",
     "typescript": "^6.0.3",
     "vue": "^3.5.48",
     "vuepress": "2.0.0-rc.33",

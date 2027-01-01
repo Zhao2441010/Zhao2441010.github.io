@@ -8,7 +8,8 @@ import SiteHeader from './components/SiteHeader.vue'
 <template>
   <div class="site-shell">
     <SiteHeader />
-    <main class="home" :style="{ backgroundImage: 'url(' + withBase('/home.png') + ')' }">
+    <main class="home">
+      <div class="panorama" aria-hidden="true" :style="{ backgroundImage: 'url(' + withBase('/home.png') + ')' }" />
       <nav aria-label="知识库入口">
         <VersionLink v-for="item in domains" :key="item.path" :to="item.path">
           {{ item.name }}
@@ -28,13 +29,16 @@ import SiteHeader from './components/SiteHeader.vue'
   flex: 1;
   display: grid;
   place-items: center;
-  background: left bottom / cover no-repeat;
+  position: relative;
+  isolation: isolate;
   padding: 24px 12px;
 }
 
+.home .panorama { background-position: left bottom; }
+
 nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
   gap: clamp(12px, 2vw, 32px);
   width: min(100%, 720px);
 }
@@ -43,7 +47,7 @@ nav a {
   display: grid;
   place-items: center;
   min-height: clamp(60px, 10vh, 96px);
-  background: var(--vp-c-bg);
+  background: color-mix(in srgb, var(--vp-c-bg) 62%, transparent);
   border: 1px solid var(--vp-c-divider);
   border-radius: 8px;
   font-size: 18px;
@@ -51,8 +55,8 @@ nav a {
 }
 
 nav a:first-child, nav a:last-child {
-  grid-column: 2 / 4;
-  width: 52%;
+  grid-column: 1 / -1;
+  width: min(164px, 100%);
   justify-self: center;
 }
 
@@ -65,10 +69,6 @@ footer {
   font-size: 14px;
 }
 
-@media (min-width: 901px) {
-  nav a:nth-child(2) { grid-column: 1; }
-}
-
 @media (max-aspect-ratio: 5/4) {
   .home { align-items: start; padding-top: 6svh; }
   nav a { min-height: clamp(48px, 7svh, 72px); }
@@ -76,13 +76,13 @@ footer {
 
 @media (max-width: 900px) {
   .home { align-items: center; padding-block: 12px; }
-  nav { width: min(58vw, 280px); gap: 12px; }
-  nav a { grid-column: span 2; min-height: 46px; }
-  nav a:first-child, nav a:last-child { width: 100%; }
+  nav { width: min(58vw, 280px); grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  nav a { min-height: 46px; }
+  nav a:first-child, nav a:last-child { width: calc(50% - 6px); }
 }
 
 @media (max-width: 560px) {
-  .home { background-position: 14% bottom; }
+  .home .panorama { background-position: 14% bottom; }
   nav a { font-size: 15px; }
 }
 </style>

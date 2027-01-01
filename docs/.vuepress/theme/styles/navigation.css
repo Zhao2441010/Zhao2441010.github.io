@@ -9,6 +9,15 @@
   background: var(--vp-c-bg);
 }
 
+.panorama {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  z-index: -1;
+  pointer-events: none;
+}
+[data-theme="dark"] .site-shell .panorama { opacity: .38; }
+
 .site-shell :is(a, button, summary) {
   color: inherit;
   cursor: pointer;
@@ -41,11 +50,11 @@
   white-space: nowrap;
 }
 
-.domain-menu { flex: 1; }
-#domains { flex: 1; justify-content: space-evenly; }
+.domain-menu { flex: 1; min-width: 0; }
+#domains { flex: 1; justify-content: space-evenly; overflow-x: auto; gap: 8px; padding-inline: 8px; }
 .brand { font-weight: 600; font-size: 18px; }
 .site-header :is(a, button, summary) { display: block; line-height: 44px; }
-.site-header .mobile { display: none; }
+.site-header .mobile, .search-trigger svg { display: none; }
 
 .site-header dialog {
   padding: 0;
@@ -66,11 +75,46 @@
   border-radius: 4px;
 }
 .search p { margin: 24px 0; }
-.site-header .drawer { margin-right: 0; height: 100%; max-height: 100%; width: min(85vw, 320px); }
+.site-header .drawer { margin-left: 0; height: 100%; max-height: 100%; width: min(85vw, 320px); }
 .drawer > div { min-height: 100%; }
 .drawer details a { padding-left: 20px; }
 .drawer summary { display: list-item; }
 @media (max-width: 900px) {
-  .site-header .desktop, .site-header #domains { display: none !important; }
-  .site-header .mobile { display: block; }
+  .site-header .desktop { display: none; }
+  .site-header > nav {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    padding-inline: 8px;
+    gap: 12px;
+  }
+  .site-header .mobile {
+    display: grid;
+    place-items: center;
+    height: 44px;
+  }
+  .site-header > nav svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .site-header .search-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    gap: 6px;
+    width: min(100%, 420px);
+    height: 40px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 20px;
+    background: var(--vp-c-bg-soft);
+    color: var(--vp-c-text-2);
+    font-size: 15px;
+  }
+  .site-header .search-trigger svg { width: 18px; height: 18px; }
 }

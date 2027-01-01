@@ -1,6 +1,7 @@
 import { watch } from 'vue'
 import { defineClientConfig, useRoutes } from 'vuepress/client'
 import HomeLayout from './theme/HomeLayout.vue'
+import KnowledgeLayout from './theme/KnowledgeLayout.vue'
 import NotFound from './theme/NotFound.vue'
 import './theme/styles/navigation.css'
 
@@ -14,5 +15,5 @@ export default defineClientConfig({
       }
     }, { immediate: true })
   },
-  layouts: { HomeLayout, NotFound },
+  layouts: { HomeLayout, KnowledgeLayout, NotFound },
 })
