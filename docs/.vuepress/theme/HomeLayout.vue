@@ -1,22 +1,18 @@
 <script setup lang="ts">
 import VersionLink from './components/VersionLink.vue'
-import { computed } from 'vue'
 import { useBackground } from './useBackground'
-import { useVersion } from './useVersion'
-import { withBase } from 'vuepress/client'
 import { domains } from '../navbar'
 import { requestDirectory } from './useKnowledgeMenu'
 import SiteHeader from './components/SiteHeader.vue'
-const image = useBackground(computed(() => withBase('/home.png')))
-const { pro } = useVersion()
+const { image, fade, pro } = useBackground('/')
 </script>
 
 <template>
   <div class="site-shell">
     <SiteHeader />
     <main class="home">
-      <div v-if="image" class="panorama" :class="{ original: pro }" aria-hidden="true"
-           :style="{ backgroundImage: 'url(' + image + ')' }" />
+      <div v-if="image || pro" class="panorama" :class="{ original: pro, fade, empty: !image }" aria-hidden="true"
+           :style="image ? { backgroundImage: 'url(' + image + ')' } : undefined" />
       <nav aria-label="知识库入口">
         <VersionLink v-for="item in domains" :key="item.path" :to="item.path"
                      @click.left.exact="requestDirectory(item.path)">

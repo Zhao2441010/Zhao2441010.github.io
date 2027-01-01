@@ -39,18 +39,24 @@ pnpm vp-update
 
 ## 部署到 GitHub Pages
 
-主题已创建 github actions: `.github/workflows/docs-deploy.yml`，你还需要在 github 仓库中进行以下设置：
+[部署工作流](.github/workflows/deploy.yml) 在推送到 `main` 时触发。使用 Node.js 24 和锁文件安装依赖，执行公开内容检查，分别构建 Lite（`/`）和 Pro（`/Pro/`），再合并与校验。全部通过后才把 `.deploy/site` 一次发布到 `gh-pages`。Pages 的发布来源选 `gh-pages` 分支根目录，工作流需有写入该分支的权限。
 
-- [ ] `settings > Actions > General`，拉到页面底部，在 `Workflow permissions` 下，勾选 `Read and write permissions`，并点击保存按钮
+本地复现可在新的输出目录执行以下 Bash 命令。需要已安装依赖及 Chrome，可用 `CHROME_BIN` 指定浏览器。默认的 `pnpm docs:preview` 指向单版 dist，双版联调从合并目录启动。
 
-- [ ] `settings > Pages`, 在 `Build and deployment` 中，`Source` 选择 `Deploy from a branch`, `Branch` 选择 `gh-pages`，并点击保存按钮
-  (首次创建可能没有 `gh-pages`分支，你可以先完成上面的设置后，推送一次代码到主分支，等待 `github actions` 完成后再进行设置)
+```bash
+set -e
+root=".deploy/$(date +%Y%m%d%H%M%S)"
+node scripts/check-deploy.mjs inputs
+VUEPRESS_BASE=/ pnpm docs:build --dest "$root/lite"
+VUEPRESS_BASE=/Pro/ pnpm docs:build --dest "$root/pro"
+node scripts/assemble-site.mjs "$root"
+node scripts/check-deploy.mjs "$root/site"
+pnpm exec http-server "$root/site" -c-1
+```
 
-- [ ] 修改 `docs/.vuepress/config.ts` 中的 `base` 选项：
-  - 如果你准备发布到 `https://<USERNAME>.github.io/` ，你可以省略这一步，因为 `base` 默认就是 `"/"` 。
-  - 如果你准备发布到 `https://<USERNAME>.github.io/<REPO>/` ，也就是说你的仓库地址是 `https://github.com/<USERNAME>/<REPO>` ，则将 `base` 设置为 `"/<REPO>/"`。
+Lite 全站共用一张轻量背景，首次空闲下载并缓存后在当前页淡入 200 ms，再次访问直接显示。Pro 使用十张原尺寸 WebP（质量 85），当前页下载并解码后即时显示。指向领域入口时预取对应背景，空闲时逐张缓存。两版共用正文插图、字体、图标和搜索数据，正文按页面加载，搜索索引在打开面板时加载。构建使用仓库中的公开资源，无需原始笔记或 PNG 原稿。
 
-如需要自定义域名，请查看 [Github Pages 文档](https://docs.github.com/zh/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages)
+本地可在合并后运行 `python scripts/check-backgrounds.py "$root/site"`，需要 Python 的 Playwright 包和本机 Chrome。脚本临时启动本地服务器，覆盖首访、切页、缓存失效、移动端、跨版本阅读进度与限速访问。此项独立于发布工作流。
 
 ## 文档
 

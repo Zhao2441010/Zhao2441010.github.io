@@ -5,11 +5,12 @@
   height: 100dvh;
   overflow: hidden;
 }
-.knowledge.illustrated .site-header { background: color-mix(in srgb, var(--vp-c-bg) 78%, transparent); }
-.illustrated:not(.overview) :is(.directory, .outline) {
+[data-pro-start] .overview-entry { display: none; }
+:is(.knowledge.illustrated, [data-pro-start] .knowledge) .site-header { background: color-mix(in srgb, var(--vp-c-bg) 78%, transparent); }
+:is(.illustrated, [data-pro-start] .knowledge):not(.overview) :is(.directory, .outline) {
   background: color-mix(in srgb, var(--vp-c-bg) 62%, transparent);
 }
-.illustrated :is(.reading, .blog-list) {
+:is(.illustrated, [data-pro-start] .knowledge) :is(.reading, .blog-list) {
   background: color-mix(in srgb, var(--vp-c-bg) 68%, transparent);
 }
 .knowledge-frame { position: relative; display: flex; min-height: 0; flex: 1; }

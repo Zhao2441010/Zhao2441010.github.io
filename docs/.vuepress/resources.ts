@@ -40,11 +40,25 @@ export async function prepareResources(app: App, target: 'lite' | 'pro' | 'dev')
       assets.set(url, source('../generated/assets/' + file))
     }
   }
+  const proBackgrounds: Record<string, string> = {}
   if (target !== 'lite') {
-    assets.set('/home.png', source('public/home.png'))
-    for (const { panorama } of domains) {
-      if (panorama) assets.set(panorama, source('public' + panorama))
+    function add(key: string, path: string) {
+      if (!/^\/backgrounds\/[\w-]+\.webp$/.test(path)) throw new Error('无效背景路径 ' + path)
+      const bytes = source('public' + path)
+      const url = path.replace('.webp', '-' + hash(bytes) + '.webp')
+      assets.set(url, bytes)
+      proBackgrounds[key] = app.options.base + url.slice(1)
     }
+    // 插入顺序也是空闲下载顺序。文章复用领域或博客的键。
+    add('/', '/backgrounds/home.webp')
+    for (const { panorama, path } of domains) {
+      if (panorama) add(path, panorama)
+    }
+    add('/blog/', '/backgrounds/blog.webp')
+    add('default', '/backgrounds/default.webp')
+    add('/404.html', '/backgrounds/404error.webp')
+    // 静态托管可能用根目录的 Lite 404.html 响应 Pro 的无效深链。
+    assets.set('/backgrounds.json', JSON.stringify(proBackgrounds))
   }
   let backgroundUrl = ''
   if (target !== 'pro') {
@@ -57,6 +71,6 @@ export async function prepareResources(app: App, target: 'lite' | 'pro' | 'dev')
     await mkdir(dirname(file), { recursive: true })
     await writeFile(file, data)
   }))
-  await app.writeTemp('resources.js', 'export const { searchUrl, backgroundUrl } = ' +
-    JSON.stringify({ searchUrl, backgroundUrl }))
+  await app.writeTemp('resources.js', 'export const { searchUrl, backgroundUrl, proBackgrounds } = ' +
+    JSON.stringify({ searchUrl, backgroundUrl, proBackgrounds }))
 }

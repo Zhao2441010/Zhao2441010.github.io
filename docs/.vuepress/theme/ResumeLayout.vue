@@ -4,12 +4,12 @@ import { usePageData } from 'vuepress/client'
 import SiteHeader from './components/SiteHeader.vue'
 
 const page = usePageData()
-const image = useBackground()
+const { image, fade, pro } = useBackground()
 </script>
 
 <template>
   <div class="site-shell" :class="{ illustrated: image }">
-    <div v-if="image" class="panorama" aria-hidden="true" :style="{ backgroundImage: 'url(' + image + ')' }" />
+    <div v-if="image || pro" class="panorama" :class="{ fade, empty: !image }" aria-hidden="true" :style="image ? { backgroundImage: 'url(' + image + ')' } : undefined" />
     <SiteHeader />
     <main class="resume">
       <h1 class="article-title">{{ page.title }}</h1>

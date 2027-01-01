@@ -1,15 +1,26 @@
-import { computed, onMounted, ref, watch, type Ref } from 'vue'
+import { computed, nextTick, onMounted, ref, toValue, useSSRContext, watch, type MaybeRef } from 'vue'
+import { clearInitialBackground, currentBackground, enableWarming, initialBackground } from './proBackground'
 import { useRoute } from 'vuepress/client'
 import { backgroundUrl } from '@temp/resources.js'
 import { useVersion } from './useVersion'
 
 const store = 'zhao05-lite-background'
 let unavailable = false
+// Lite 全站只用一个对象地址，跨布局复用，离开文档时由浏览器释放。
+let liteImage = ''
 let pending: Promise<void> | undefined
+
+async function readCached(cache: Cache) {
+  const hit = await cache.match(backgroundUrl)
+  if (!hit) return false
+  const blob = await hit.blob()
+  liteImage ||= URL.createObjectURL(blob)
+  return true
+}
 
 async function download(cache: Cache) {
   // 其他标签页可能已写入。同一时刻只让一个标签页发起请求。
-  if (await cache.match(backgroundUrl)) return
+  if (await readCached(cache)) return
   const response = await fetch(backgroundUrl, { priority: 'low' })
   if (!response.ok) return
   const blob = await response.blob()
@@ -19,76 +30,114 @@ async function download(cache: Cache) {
     image.src = url
     await image.decode()
   }
-  finally { URL.revokeObjectURL(url) }
+  catch {
+    URL.revokeObjectURL(url)
+    return
+  }
   try {
     await cache.put(backgroundUrl, new Response(blob))
-    for (const request of await cache.keys()) {
-      if (new URL(request.url).pathname !== backgroundUrl) await cache.delete(request)
-    }
   }
-  catch { unavailable = true }
+  catch {
+    URL.revokeObjectURL(url)
+    unavailable = true
+    return
+  }
+  liteImage = url
+  for (const request of await cache.keys()) {
+    if (new URL(request.url).pathname !== backgroundUrl) await cache.delete(request)
+  }
 }
 
 function warm(cache: Cache) {
-  if (pending || unavailable) return
+  if (pending || unavailable || liteImage) return pending
   const task = navigator.locks
-    ? navigator.locks.request(store, { ifAvailable: true }, async lock => { if (lock) await download(cache) })
+    ? navigator.locks.request(store, () => download(cache))
     : download(cache)
   pending = task.catch(() => {}).finally(() => { pending = undefined })
+  return pending
 }
 
-export function useBackground(original?: Ref<string>) {
+export function useBackground(key: MaybeRef<string> = 'default') {
   const route = useRoute()
   const { pro } = useVersion()
-  const cached = ref('')
+  const image = ref('')
+  const fade = ref(false)
+  const target = computed(() => pro.value ? toValue(key) : '')
+  if (__VUEPRESS_SSR__ && target.value)
+    useSSRContext()!.head.push(initialBackground(target.value))
+
   onMounted(() => {
-    watch([() => route.path, pro], async ([, isPro], _, cleanup) => {
-      cached.value = ''
-      if (isPro || !backgroundUrl || unavailable) return
+    // 只跟踪实际背景键，同领域连续阅读和页面内操作均不重播。
+    watch(target, async (page, _, cleanup) => {
+      image.value = ''
+      fade.value = false
+      if (!page) return
       let active = true
-      let url = ''
+      const stop = enableWarming()
+      cleanup(() => {
+        active = false
+        clearInitialBackground()
+        stop()
+      })
+      try {
+        const picture = await currentBackground(page)
+        if (!active) return
+        fade.value = picture.fade
+        image.value = picture.image
+        await nextTick()
+      }
+      catch { /* 底色与导航保持可用。 */ }
+      finally { if (active) clearInitialBackground() }
+    }, { immediate: true, flush: 'post' })
+
+    // Lite 空闲时只取一张图。切页后的新监听器可以接手尚未完成的请求。
+    watch([() => route.path, pro], async ([, isPro], _, cleanup) => {
+      if (isPro || !backgroundUrl || unavailable) return
+      if (liteImage) {
+        if (image.value !== liteImage) {
+          fade.value = false
+          image.value = liteImage
+        }
+        return
+      }
+      let active = true
       let cancel = () => {}
       cleanup(() => {
         active = false
         cancel()
-        if (url) URL.revokeObjectURL(url)
       })
+      function show(animate: boolean) {
+        if (!active || !liteImage) return
+        fade.value = animate
+        image.value = liteImage
+      }
       try {
         const cache = await caches.open(store)
-        const hit = await cache.match(backgroundUrl)
         if (!active) return
-        // 只显示进入路径时的缓存快照，后台写入不会改变正在阅读的页面。
-        if (hit) {
-          const blob = await hit.blob()
-          if (active) cached.value = url = URL.createObjectURL(blob)
-          return
-        }
         if (pending) {
-          const inFlight = pending
-          void inFlight.then(async () => {
-            if (!active || unavailable) return
-            if (!await cache.match(backgroundUrl)) scheduleWarm(cache)
-          }).catch(() => { unavailable = true })
-          return
+          await pending
+          return show(true)
         }
-        scheduleWarm(cache)
-      }
-      catch { unavailable = true }
-
-      function scheduleWarm(cache: Cache) {
+        if (await readCached(cache)) return show(false)
+        if (!active) return
+        const start = async () => {
+          await warm(cache)
+          show(true)
+        }
         const frame = requestAnimationFrame(() => {
           if (typeof requestIdleCallback === 'function') {
-            const idle = requestIdleCallback(() => warm(cache))
+            const idle = requestIdleCallback(start)
             cancel = () => cancelIdleCallback(idle)
           }
           else {
-            const timer = window.setTimeout(() => warm(cache), 100)
+            const timer = window.setTimeout(start, 100)
             cancel = () => clearTimeout(timer)
           }
         })
         cancel = () => cancelAnimationFrame(frame)
       }
+      catch { unavailable = true }
     }, { immediate: true, flush: 'post' })
   })
-  return computed(() => pro.value ? original?.value ?? '' : cached.value)
+  return { image, fade, pro }
 }
