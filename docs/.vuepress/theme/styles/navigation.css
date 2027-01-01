@@ -56,6 +56,7 @@
 .domain-menu { flex: 1; min-width: 0; }
 #domains { flex: 1; justify-content: space-evenly; overflow-x: auto; gap: 8px; padding-inline: 8px; }
 .brand { font-weight: 600; font-size: 18px; }
+.site-header :where(nav, .drawer) button { font-size: inherit; }
 .site-header :is(a, button, summary) { display: block; line-height: 44px; }
 .site-header .mobile, .search-trigger svg { display: none; }
 
@@ -82,6 +83,11 @@
 .drawer > div { min-height: 100%; }
 .drawer details a { padding-left: 20px; }
 .drawer summary { display: list-item; }
+
+@media (900px < width <= 1024px) {
+  .site-header nav { padding-inline: 12px; gap: 8px; }
+}
+
 @media (max-width: 900px) {
   .site-header .desktop { display: none; }
   .site-header > nav {
