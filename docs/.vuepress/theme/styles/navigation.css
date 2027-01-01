@@ -1,4 +1,5 @@
 .site-shell {
+  --ink: #14665f;
   --header-height: 64px;
   display: flex;
   flex-direction: column;
@@ -8,6 +9,8 @@
   color: var(--vp-c-text-1);
   background: var(--vp-c-bg);
 }
+
+[data-theme="dark"] .site-shell { --ink: #8cdad1; }
 
 .panorama {
   position: absolute;
