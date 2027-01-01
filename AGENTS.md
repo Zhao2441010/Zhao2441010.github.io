@@ -23,6 +23,6 @@
 
 - 项目未直接使用的资料统一放在 `developdata/` 下。开发文档放在 `developdata/docs/`，素材、原稿和参考资源放在 `developdata/resources/`。
 - 项目直接使用的资源按 VuePress 约定和本项目配置放置。站点内容源目录为 `docs/`，公共静态资源目录为 `docs/.vuepress/public/`。页面或组件导入的资源按其引用方式放置，不直接引用 `developdata/` 中的文件。
-- 创建、选用或修改任何美术资源前，先阅读并统一参考 [清透淡彩水墨山水背景_可复用视觉规范](developdata/resources/视觉效果约定/清透淡彩水墨山水背景_可复用视觉规范.md)。
+- 创建、选用或修改任何美术资源前，先阅读并统一参考 [清透淡彩水墨山水背景_可复用视觉规范](developdata/docs/视觉效果约定/清透淡彩水墨山水背景_可复用视觉规范.md)。
 
 文件归类示例见 [Agent 协作约定](developdata/docs/Agent协作约定.md)。

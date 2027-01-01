@@ -1,0 +1,538 @@
+{
+  "xinfa": [
+    {
+      "title": "0Zhao05的学习策略",
+      "id": "a2f7dca1",
+      "path": "/article/a2f7dca1/"
+    },
+    {
+      "title": "0Zhao05项目读法",
+      "id": "c98412ab",
+      "path": "/article/c98412ab/"
+    },
+    {
+      "title": "1Zhao05的学习总结模板",
+      "id": "da0bc571",
+      "path": "/article/da0bc571/"
+    },
+    {
+      "title": "1Zhao05项目读法模板",
+      "id": "fb93a4c8",
+      "path": "/article/fb93a4c8/"
+    },
+    {
+      "title": "2新手入门讲解思路",
+      "id": "e8271bd3",
+      "path": "/article/e8271bd3/"
+    }
+  ],
+  "zhuxian": [
+    {
+      "title": "0数学基础",
+      "children": [
+        {
+          "title": "概率论  从分布概率中获得分布特征",
+          "id": "6f161c7a",
+          "path": "/article/6f161c7a/"
+        },
+        {
+          "title": "微积分  对积分微元的取值积分求得整体值",
+          "id": "dd1880b5",
+          "path": "/article/dd1880b5/"
+        },
+        {
+          "title": "线性代数  向量与矩阵作用的效果",
+          "id": "95ffc761",
+          "path": "/article/95ffc761/"
+        }
+      ]
+    },
+    {
+      "title": "0四大件",
+      "children": [
+        {
+          "title": "操作系统",
+          "children": [
+            {
+              "title": "常用Linux命令",
+              "id": "874ef3cf",
+              "path": "/article/874ef3cf/"
+            },
+            {
+              "title": "基础Pt1 导论",
+              "id": "19c0fe94",
+              "path": "/article/19c0fe94/"
+            },
+            {
+              "title": "基础Pt2 进程线程",
+              "id": "f4595196",
+              "path": "/article/f4595196/"
+            }
+          ]
+        },
+        {
+          "title": "计算机网络",
+          "children": []
+        },
+        {
+          "title": "计算机组成原理",
+          "children": []
+        },
+        {
+          "title": "数据结构与算法",
+          "children": [
+            {
+              "title": "基础与常用简单算法",
+              "children": [
+                {
+                  "title": "基本数据结构",
+                  "children": [
+                    {
+                      "title": "Hash",
+                      "id": "b03c6385",
+                      "path": "/article/b03c6385/"
+                    },
+                    {
+                      "title": "List",
+                      "id": "07e51386",
+                      "path": "/article/07e51386/"
+                    },
+                    {
+                      "title": "Queue和Deque",
+                      "id": "91f974ee",
+                      "path": "/article/91f974ee/"
+                    },
+                    {
+                      "title": "Stack",
+                      "id": "ea4dc29f",
+                      "path": "/article/ea4dc29f/"
+                    },
+                    {
+                      "title": "Vector",
+                      "id": "2055faa4",
+                      "path": "/article/2055faa4/"
+                    }
+                  ]
+                },
+                {
+                  "title": "基本算法",
+                  "children": [
+                    {
+                      "title": "倍增",
+                      "id": "c4595671",
+                      "path": "/article/c4595671/"
+                    },
+                    {
+                      "title": "二分",
+                      "id": "fa0f1215",
+                      "path": "/article/fa0f1215/"
+                    },
+                    {
+                      "title": "离散化",
+                      "id": "97cd17ab",
+                      "path": "/article/97cd17ab/"
+                    },
+                    {
+                      "title": "枚举",
+                      "id": "8823f736",
+                      "path": "/article/8823f736/"
+                    },
+                    {
+                      "title": "排序",
+                      "id": "148c9170",
+                      "path": "/article/148c9170/"
+                    },
+                    {
+                      "title": "前缀和差分",
+                      "id": "ece0ff48",
+                      "path": "/article/ece0ff48/"
+                    },
+                    {
+                      "title": "双指针",
+                      "id": "ecbe1e0a",
+                      "path": "/article/ecbe1e0a/"
+                    },
+                    {
+                      "title": "贪心",
+                      "id": "e96ec719",
+                      "path": "/article/e96ec719/"
+                    },
+                    {
+                      "title": "DFS,BFS",
+                      "id": "c8d66268",
+                      "path": "/article/c8d66268/"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "计算几何,点积与叉积的舞蹈",
+              "children": []
+            },
+            {
+              "title": "树形结构log处理区间信息",
+              "children": [
+                {
+                  "title": "FHQ平衡树学习指南",
+                  "id": "6cee4058",
+                  "path": "/article/6cee4058/"
+                },
+                {
+                  "title": "Heap",
+                  "id": "a492e9d8",
+                  "path": "/article/a492e9d8/"
+                }
+              ]
+            },
+            {
+              "title": "数论,质数与取模带来",
+              "children": []
+            },
+            {
+              "title": "数学",
+              "children": [
+                {
+                  "title": "博弈",
+                  "id": "699e9147",
+                  "path": "/article/699e9147/"
+                },
+                {
+                  "title": "概率论",
+                  "id": "68feb5b5",
+                  "path": "/article/68feb5b5/"
+                },
+                {
+                  "title": "线性代数",
+                  "id": "cdeaa74b",
+                  "path": "/article/cdeaa74b/"
+                },
+                {
+                  "title": "组合数学",
+                  "id": "5c4da7fa",
+                  "path": "/article/5c4da7fa/"
+                }
+              ]
+            },
+            {
+              "title": "图论,通达与最近",
+              "children": [
+                {
+                  "title": "并查集",
+                  "id": "d7ceb5bd",
+                  "path": "/article/d7ceb5bd/"
+                },
+                {
+                  "title": "树链剖分",
+                  "id": "d3c93b3e",
+                  "path": "/article/d3c93b3e/"
+                },
+                {
+                  "title": "拓扑排序",
+                  "id": "fb7e015e",
+                  "path": "/article/fb7e015e/"
+                },
+                {
+                  "title": "图的存储遍历+DFS,BFS+剪枝",
+                  "id": "943c2cdf",
+                  "path": "/article/943c2cdf/"
+                },
+                {
+                  "title": "Dijstra与SPFA",
+                  "id": "47b9892a",
+                  "path": "/article/47b9892a/"
+                },
+                {
+                  "title": "Prim与Krus",
+                  "id": "f5971c6d",
+                  "path": "/article/f5971c6d/"
+                }
+              ]
+            },
+            {
+              "title": "位运算",
+              "children": []
+            },
+            {
+              "title": "杂项",
+              "children": [
+                {
+                  "title": "交互通信多进程",
+                  "id": "ab523d51",
+                  "path": "/article/ab523d51/"
+                },
+                {
+                  "title": "splitmix",
+                  "id": "83b43269",
+                  "path": "/article/83b43269/"
+                }
+              ]
+            },
+            {
+              "title": "字符串",
+              "children": [
+                {
+                  "title": "字符串哈希",
+                  "id": "ce824a7f",
+                  "path": "/article/ce824a7f/"
+                },
+                {
+                  "title": "KMP,字典树到AC自动机",
+                  "id": "08fbd959",
+                  "path": "/article/08fbd959/"
+                },
+                {
+                  "title": "Manache到回文树",
+                  "id": "59655c97",
+                  "path": "/article/59655c97/"
+                }
+              ]
+            },
+            {
+              "title": "DP,相同情况取值一致进行优化",
+              "children": [
+                {
+                  "title": "背包",
+                  "id": "1e33f6fc",
+                  "path": "/article/1e33f6fc/"
+                },
+                {
+                  "title": "DP原理与状态设计",
+                  "id": "146d5815",
+                  "path": "/article/146d5815/"
+                }
+              ]
+            },
+            {
+              "title": "FFT,NTT卷积的入门",
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "0Coder基础",
+      "children": [
+        {
+          "title": "其他trick",
+          "children": [
+            {
+              "title": "依赖-Anaconda",
+              "id": "a48e9a4b",
+              "path": "/article/a48e9a4b/"
+            },
+            {
+              "title": "正则匹配",
+              "id": "cb4b2d9c",
+              "path": "/article/cb4b2d9c/"
+            },
+            {
+              "title": "Markdown用法",
+              "id": "b8fbbf8e",
+              "path": "/article/b8fbbf8e/"
+            },
+            {
+              "title": "QADB手机调试",
+              "id": "6243d152",
+              "path": "/article/6243d152/"
+            }
+          ]
+        },
+        {
+          "title": "如何读github项目",
+          "children": [
+            {
+              "title": "项目导读",
+              "id": "22f6cdf0",
+              "path": "/article/22f6cdf0/"
+            },
+            {
+              "title": "Zhao05读github项目策略",
+              "id": "a15130fe",
+              "path": "/article/a15130fe/"
+            },
+            {
+              "title": "Zhao05读github项目模板",
+              "id": "765f743f",
+              "path": "/article/765f743f/"
+            }
+          ]
+        },
+        {
+          "title": "Git",
+          "children": [
+            {
+              "title": "0Git常用命令",
+              "id": "d50cd3f0",
+              "path": "/article/d50cd3f0/"
+            },
+            {
+              "title": "1Git工作原理学习指南",
+              "id": "7d87db88",
+              "path": "/article/7d87db88/"
+            },
+            {
+              "title": "2Git学习笔记",
+              "id": "5077705b",
+              "path": "/article/5077705b/"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "luxian": [
+    {
+      "title": "1Agent与LLM",
+      "children": [
+        {
+          "title": "Agent",
+          "id": "8fccd4aa",
+          "path": "/article/8fccd4aa/"
+        },
+        {
+          "title": "AI基础知识",
+          "id": "1175d1d1",
+          "path": "/article/1175d1d1/"
+        },
+        {
+          "title": "Transformer与现代GPT",
+          "id": "027c532c",
+          "path": "/article/027c532c/"
+        }
+      ]
+    },
+    {
+      "title": "1java开发基础",
+      "children": [
+        {
+          "title": "后端开发入门博客",
+          "id": "a2f429ca",
+          "path": "/article/a2f429ca/"
+        },
+        {
+          "title": "部署",
+          "children": []
+        },
+        {
+          "title": "前端",
+          "children": [
+            {
+              "title": "0初识前端",
+              "id": "1352d656",
+              "path": "/article/1352d656/"
+            },
+            {
+              "title": "1CSS",
+              "id": "541bb1bb",
+              "path": "/article/541bb1bb/"
+            },
+            {
+              "title": "1HTML",
+              "id": "444f0b32",
+              "path": "/article/444f0b32/"
+            },
+            {
+              "title": "1JavaScript",
+              "id": "e25b16f1",
+              "path": "/article/e25b16f1/"
+            },
+            {
+              "title": "2 Vue与Vite",
+              "id": "fc92d2d4",
+              "path": "/article/fc92d2d4/"
+            },
+            {
+              "title": "Vuepress与Theme",
+              "id": "f1483796",
+              "path": "/article/f1483796/"
+            }
+          ]
+        },
+        {
+          "title": "数据库",
+          "children": []
+        },
+        {
+          "title": "java语言",
+          "children": [
+            {
+              "title": "C++转Java学习指南",
+              "id": "8f83d289",
+              "path": "/article/8f83d289/"
+            }
+          ]
+        },
+        {
+          "title": "spring&boot",
+          "children": []
+        }
+      ]
+    }
+  ],
+  "xianxian": [
+    {
+      "title": "分布式,多台服务器提供服务",
+      "children": []
+    },
+    {
+      "title": "网关,请求分级交给后端处理",
+      "children": [
+        {
+          "title": "Nginx学习指南",
+          "id": "dccb08d3",
+          "path": "/article/dccb08d3/"
+        }
+      ]
+    },
+    {
+      "title": "微服务,化整为零拆解大型项目",
+      "children": []
+    },
+    {
+      "title": "消息队列,削减消息洪峰",
+      "children": []
+    },
+    {
+      "title": "Docker,用容器部署",
+      "children": []
+    }
+  ],
+  "juexian": [
+    {
+      "title": "监控",
+      "children": []
+    },
+    {
+      "title": "链路追踪",
+      "children": []
+    },
+    {
+      "title": "日志",
+      "children": []
+    }
+  ],
+  "zhuxianzhen": [
+    {
+      "title": "队列,削减流量洪峰",
+      "children": []
+    },
+    {
+      "title": "缓存,高频内容降低查询时间",
+      "children": []
+    },
+    {
+      "title": "库存与DB,秒杀的快速与一致",
+      "children": []
+    },
+    {
+      "title": "限流,保证链接中的服务质量",
+      "children": []
+    },
+    {
+      "title": "Nginx网关,资源定向分配",
+      "children": []
+    }
+  ]
+}

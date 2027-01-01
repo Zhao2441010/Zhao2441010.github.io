@@ -1,7 +1,10 @@
 import { resolve } from 'node:path'
 import { viteBundler } from '@vuepress/bundler-vite'
 import { defineUserConfig } from 'vuepress'
+import { createPage } from 'vuepress/core'
+import { domains } from './navbar'
 import { plumeTheme } from 'vuepress-theme-plume'
+import { buildSearch } from './searchIndex'
 
 const base = process.env.VUEPRESS_BASE === '/Pro/' ? '/Pro/' : '/'
 // 按 CLI 子命令区分开发和构建，避免外部 NODE_ENV 让两者共用清理目录。
@@ -26,5 +29,13 @@ export default defineUserConfig({
     },
   }),
   shouldPrefetch: false,
-  theme: plumeTheme({ search: false }),
+  async onInitialized(app) {
+    for (const { slug, name, path } of domains) {
+      app.pages.push(await createPage(app, {
+        path, frontmatter: { title: name, layout: 'KnowledgeLayout', domain: slug },
+      }))
+    }
+  },
+  onPrepared: buildSearch,
+  theme: plumeTheme({ search: false, autoFrontmatter: false }),
 })
