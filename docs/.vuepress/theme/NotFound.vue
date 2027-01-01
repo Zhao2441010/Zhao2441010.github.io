@@ -18,12 +18,12 @@ function goBack() {
   else if (needsReload.value) window.location.replace(versionPath('/'))
   else router.replace(versionPath('/'))
 }
-const image = useBackground()
+const { image, fade, pro } = useBackground('/404.html')
 </script>
 
 <template>
   <div class="site-shell" :class="{ illustrated: image }">
-    <div v-if="image" class="panorama" aria-hidden="true" :style="{ backgroundImage: 'url(' + image + ')' }" />
+    <div v-if="image || pro" class="panorama" :class="{ fade, empty: !image }" aria-hidden="true" :style="image ? { backgroundImage: 'url(' + image + ')' } : undefined" />
     <SiteHeader ref="header" />
     <main>
       <h1>404 · {{ invalidPage ? '当前分页不存在' : '页面不存在' }}</h1>

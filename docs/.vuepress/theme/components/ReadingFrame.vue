@@ -7,8 +7,8 @@ import { read, save, useReading } from '../useReading'
 import { useBackground } from '../useBackground'
 import '../styles/knowledge.css'
 
-const props = defineProps<{ image?: string, directoryLabel: string, blog?: boolean }>()
-const image = useBackground(computed(() => props.image ?? ''))
+const props = defineProps<{ backgroundKey?: string, directoryLabel: string, blog?: boolean }>()
+const { image, fade, pro } = useBackground(computed(() => props.blog ? '/blog/' : props.backgroundKey ?? 'default'))
 const emit = defineEmits<{ showMobile: [], showDesktop: [] }>()
 const meta = usePageFrontmatter<{ title: string, articleId?: string, created: string, updated: string }>()
 const id = computed(() => meta.value.articleId)
@@ -53,7 +53,7 @@ async function copyLink() {
 
 <template>
   <div class="site-shell knowledge" :class="{ overview: !blog && !id, blog, illustrated: image }">
-    <div v-if="image" class="panorama" aria-hidden="true" :style="{ backgroundImage: 'url(' + image + ')' }" />
+    <div v-if="image || pro" class="panorama" :class="{ fade, empty: !image }" aria-hidden="true" :style="image ? { backgroundImage: 'url(' + image + ')' } : undefined" />
     <SiteHeader ref="header" :blog="blog" @show-directory="emit('showMobile')">
       <template #directory><slot name="mobile" /></template>
     </SiteHeader>
