@@ -115,7 +115,7 @@ async function copyLink() {
               </template>
               <span aria-hidden="true">›</span>{{ article.title }}
             </nav>
-            <h1>{{ article.title }}</h1>
+            <h1 class="article-title">{{ article.title }}</h1>
             <div class="metadata">
               <time :datetime="meta.created">创建于 {{ time.format(new Date(meta.created)) }}</time>
               <time :datetime="meta.updated">更新于 {{ time.format(new Date(meta.updated)) }}</time>

@@ -44,6 +44,7 @@ defineExpose({ open, close, isOpen: () => dialog.value?.open })
         </VersionLink>
         <VersionLink v-for="(line, lineIndex) in item.lines.slice(0, expanded.includes(item.id) ? undefined : 2)"
                      :key="lineIndex" :to="item.path + '?block=' + line.block + '&q=' + encodeURIComponent(query.trim())"
+                     :class="{ 'single-line': !expanded.includes(item.id) }"
                      @click="close">
           <span v-for="(part, i) in split(line.text)" :key="i" :class="{ hit: i % 2 }">{{ part }}</span>
         </VersionLink>
@@ -60,6 +61,12 @@ defineExpose({ open, close, isOpen: () => dialog.value?.open })
 .search { max-height: 80dvh; overscroll-behavior: contain; }
 section { border-bottom: 1px solid var(--vp-c-divider); padding: 12px 0; }
 .search section a { line-height: 1.7; padding: 6px 0; overflow-wrap: anywhere; }
+.search section a.single-line {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .search section button { color: var(--vp-c-brand-1); }
 .search section .hit { color: #b32129; font-weight: 600; }
 [data-theme="dark"] .search section .hit { color: #ff9494; }
