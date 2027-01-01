@@ -4,7 +4,13 @@ const storageKey = 'zhao05:knowledge-menu'
 const drawerTabKey = 'zhao05:drawer-tab'
 const expanded = ref(false)
 const preferredDirectory = ref(true)
+// 只在点选领域时传递一次目标路径，不写入栏目偏好或浏览器历史。
+const requestedDirectory = ref('')
 let storageAvailable = true
+
+export function requestDirectory(path: string) {
+  if (window.matchMedia('(max-width: 900px)').matches) requestedDirectory.value = path
+}
 
 function restore() {
   if (!storageAvailable) return
@@ -46,5 +52,5 @@ export function useKnowledgeMenu() {
     window.addEventListener('pageshow', restore)
   })
   onUnmounted(() => window.removeEventListener('pageshow', restore))
-  return { expanded, setExpanded, preferredDirectory, setPreferredDirectory }
+  return { expanded, setExpanded, preferredDirectory, setPreferredDirectory, requestedDirectory }
 }

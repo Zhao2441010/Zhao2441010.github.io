@@ -2,6 +2,7 @@
 import VersionLink from './components/VersionLink.vue'
 import { withBase } from 'vuepress/client'
 import { domains } from '../navbar'
+import { requestDirectory } from './useKnowledgeMenu'
 import SiteHeader from './components/SiteHeader.vue'
 </script>
 
@@ -11,7 +12,8 @@ import SiteHeader from './components/SiteHeader.vue'
     <main class="home">
       <div class="panorama" aria-hidden="true" :style="{ backgroundImage: 'url(' + withBase('/home.png') + ')' }" />
       <nav aria-label="知识库入口">
-        <VersionLink v-for="item in domains" :key="item.path" :to="item.path">
+        <VersionLink v-for="item in domains" :key="item.path" :to="item.path"
+                     @click.left.exact="requestDirectory(item.path)">
           {{ item.name }}
         </VersionLink>
       </nav>
