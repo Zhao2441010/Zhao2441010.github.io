@@ -1,0 +1,8 @@
+[
+  { "slug": "xinfa", "name": "心法", "panorama": "/knowledge/xinfa-begin.png" },
+  { "slug": "zhuxian", "name": "诛仙剑", "panorama": "/knowledge/zhuxian-v2.png" },
+  { "slug": "luxian", "name": "戮仙剑", "panorama": "/knowledge/luxian-v1.png" },
+  { "slug": "xianxian", "name": "陷仙剑", "panorama": "/knowledge/xianxian.png" },
+  { "slug": "juexian", "name": "绝仙剑" },
+  { "slug": "zhuxianzhen", "name": "诛仙阵图" }
+]

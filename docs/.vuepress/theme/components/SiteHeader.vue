@@ -1,38 +1,78 @@
 <script setup lang="ts">
 import VersionLink from './VersionLink.vue'
+import SearchPanel from './SearchPanel.vue'
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useKnowledgeMenu } from '../useKnowledgeMenu'
 import { useVersion } from '../useVersion'
-import { useRoute, useSiteData } from 'vuepress/client'
+import { useRoute, useRouter, useSiteData } from 'vuepress/client'
 import { useDarkMode } from 'vuepress-theme-plume/composables'
 import { domains } from '../../navbar'
 
 const site = useSiteData()
 const route = useRoute()
+const router = useRouter()
 const dark = useDarkMode()
 const { pro, alternate } = useVersion()
-const { expanded, setExpanded } = useKnowledgeMenu()
+const { expanded, setExpanded, preferredDirectory, setPreferredDirectory } = useKnowledgeMenu()
 const trigger = ref<HTMLButtonElement>()
 const links = ref<HTMLElement>()
 const drawer = ref<HTMLDialogElement>()
-const search = ref<HTMLDialogElement>()
+const search = ref<InstanceType<typeof SearchPanel>>()
+const directory = ref(false)
+const emit = defineEmits<{ showDirectory: [] }>()
+
+function openDrawer(hasDirectory: boolean) {
+  directory.value = hasDirectory && preferredDirectory.value
+  drawer.value?.showModal()
+  if (directory.value) emit('showDirectory')
+}
+
+function openDirectory() {
+  directory.value = true
+  drawer.value?.showModal()
+}
+
+// 只有手动切换栏目才保存，面包屑定位和无目录页面只影响本次显示。
+function selectTab(showDirectory: boolean) {
+  directory.value = showDirectory
+  setPreferredDirectory(showDirectory)
+  if (showDirectory) emit('showDirectory')
+}
+
+// 两版分别加载整页。随这次跳转传递菜单状态，兼容手机浏览器切换后会话存储为空的情况。
+function switchMobileVersion() {
+  const target = new URL(alternate.value, location.origin)
+  const tab = preferredDirectory.value ? 'directory' : 'site'
+  target.search += (target.search ? '&' : '?') + '__zhao05Drawer=' + tab + (expanded.value ? '-open' : '-closed')
+  location.assign(target.href)
+}
+
+onMounted(async () => {
+  const { __zhao05Drawer: state, ...query } = route.query
+  if (typeof state !== 'string' || !/^(site|directory)-(open|closed)$/.test(state)) return
+  // 先移除临时参数，避免刷新时再次打开，也避免路由监听器关闭刚恢复的抽屉。
+  await router.replace({ path: route.path, query, hash: route.hash })
+  setPreferredDirectory(state.startsWith('directory-'))
+  setExpanded(state.endsWith('-open'))
+  if (window.matchMedia('(max-width: 900px)').matches) openDrawer(false)
+})
 
 function toggleDomains(event: MouseEvent) {
   setExpanded(!expanded.value)
-  // 六个链接排在按钮之前，键盘展开时将焦点移到第一项。
+  // 领域链接排在按钮之前，键盘展开时将焦点移到第一项。
   if (expanded.value && event.detail === 0)
     nextTick(() => links.value?.querySelector('a')?.focus())
 }
 
 function escape(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || event.repeat || search.value?.open || drawer.value?.open) return
+  if (event.key !== 'Escape' || event.repeat || search.value?.isOpen() || drawer.value?.open) return
   if (!expanded.value || !trigger.value?.getClientRects().length) return
   if (links.value?.contains(document.activeElement)) trigger.value?.focus()
   setExpanded(false)
 }
 
 function openSearch() {
-  search.value?.showModal()
+  search.value?.open()
 }
 
 function closeDialogs() {
@@ -43,13 +83,19 @@ function closeDialogs() {
 watch(() => route.fullPath, closeDialogs)
 onMounted(() => window.addEventListener('keydown', escape))
 onUnmounted(() => window.removeEventListener('keydown', escape))
-defineExpose({ openSearch })
+defineExpose({ openSearch, openDirectory })
 </script>
 
 <template>
   <header class="site-header">
     <nav aria-label="全站导航">
-      <div class="domain-menu">
+      <button class="mobile" aria-label="菜单" aria-haspopup="dialog"
+              @click="openDrawer(!!$slots.directory)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 5h18M3 12h18M3 19h18" />
+        </svg>
+      </button>
+      <div class="domain-menu desktop">
         <VersionLink to="/" class="brand">{{ site.title }}</VersionLink>
         <div v-show="expanded" id="domains" ref="links">
           <VersionLink v-for="item in domains" :key="item.path" :to="item.path">
@@ -60,35 +106,47 @@ defineExpose({ openSearch })
                 :aria-expanded="expanded" @click="toggleDomains">知识库</button>
       </div>
       <VersionLink class="desktop" to="/blog/">博客</VersionLink>
-      <button @click="openSearch">搜索</button>
+      <button class="search-trigger" aria-haspopup="dialog" @click="openSearch">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="7" />
+          <path d="m16 16 5 5" />
+        </svg>
+        搜索
+      </button>
       <a class="desktop" :href="alternate">{{ pro ? 'Lite' : 'Pro' }}</a>
       <button class="desktop" @click="dark = !dark">明暗切换</button>
       <VersionLink class="desktop" to="/resume/">个人简历</VersionLink>
-      <button class="mobile" @click="drawer?.showModal()">菜单</button>
+      <VersionLink class="mobile" to="/" aria-label="返回首页">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m2 11 10-8 10 8M5 9v12h5v-7h4v7h5V9" />
+        </svg>
+      </VersionLink>
     </nav>
 
     <dialog ref="drawer" class="drawer" aria-label="全站导航" @click.self="drawer?.close()">
       <div>
         <button class="close" aria-label="关闭菜单" @click="drawer?.close()">×</button>
-        <details>
-          <summary>知识库</summary>
-          <VersionLink v-for="item in domains" :key="item.path" :to="item.path"
-                      @click="closeDialogs">{{ item.name }}</VersionLink>
-        </details>
-        <VersionLink to="/blog/" @click="closeDialogs">博客</VersionLink>
-        <a :href="alternate">{{ pro ? 'Lite' : 'Pro' }}</a>
-        <button @click="dark = !dark">明暗切换</button>
-        <VersionLink to="/resume/" @click="closeDialogs">个人简历</VersionLink>
+        <div v-if="$slots.directory" class="drawer-tabs">
+          <button :aria-pressed="directory" @click="selectTab(true)">目录</button>
+          <button :aria-pressed="!directory" @click="selectTab(false)">全站</button>
+        </div>
+        <div v-show="directory" @click="($event.target as Element).closest('a') && closeDialogs()">
+          <slot name="directory" />
+        </div>
+        <div v-show="!directory">
+          <details :open="expanded">
+            <summary @click.prevent="setExpanded(!expanded)">知识库</summary>
+            <VersionLink v-for="item in domains" :key="item.path" :to="item.path"
+                         @click="closeDialogs">{{ item.name }}</VersionLink>
+          </details>
+          <VersionLink to="/blog/" @click="closeDialogs">博客</VersionLink>
+          <a :href="alternate" @click.exact.prevent="switchMobileVersion">{{ pro ? 'Lite' : 'Pro' }}</a>
+          <button @click="dark = !dark">明暗切换</button>
+          <VersionLink to="/resume/" @click="closeDialogs">个人简历</VersionLink>
+        </div>
       </div>
     </dialog>
 
-    <dialog ref="search" class="search" aria-label="全站搜索" @click.self="search?.close()">
-      <div>
-        <button class="close" aria-label="关闭搜索" @click="search?.close()">×</button>
-        <input autofocus type="search" aria-label="搜索文章" placeholder="搜索文章">
-        <p>暂无文章</p>
-        <small>按 Esc 或点击面板外部关闭</small>
-      </div>
-    </dialog>
+    <SearchPanel ref="search" />
   </header>
 </template>
