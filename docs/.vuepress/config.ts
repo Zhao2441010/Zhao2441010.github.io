@@ -5,6 +5,7 @@ import { createPage } from 'vuepress/core'
 import { domains } from './navbar'
 import { plumeTheme } from 'vuepress-theme-plume'
 import { buildSearch } from './searchIndex'
+import { blogTitle, listPath, pageCount } from './theme/blog'
 
 const base = process.env.VUEPRESS_BASE === '/Pro/' ? '/Pro/' : '/'
 // 按 CLI 子命令区分开发和构建，避免外部 NODE_ENV 让两者共用清理目录。
@@ -30,6 +31,12 @@ export default defineUserConfig({
   }),
   shouldPrefetch: false,
   async onInitialized(app) {
+    for (let page = 1; page <= pageCount; page++) {
+      app.pages.push(await createPage(app, {
+        path: listPath(page),
+        frontmatter: { title: blogTitle, layout: 'BlogLayout', blogPage: page },
+      }))
+    }
     for (const { slug, name, path } of domains) {
       app.pages.push(await createPage(app, {
         path, frontmatter: { title: name, layout: 'KnowledgeLayout', domain: slug },

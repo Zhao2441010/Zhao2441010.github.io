@@ -1,9 +1,12 @@
 import { watch } from 'vue'
 import { defineClientConfig, useRoutes } from 'vuepress/client'
 import HomeLayout from './theme/HomeLayout.vue'
+import BlogLayout from './theme/BlogLayout.vue'
 import KnowledgeLayout from './theme/KnowledgeLayout.vue'
 import NotFound from './theme/NotFound.vue'
+import ResumeLayout from './theme/ResumeLayout.vue'
 import './theme/styles/navigation.css'
+import './theme/styles/article.css'
 
 export default defineClientConfig({
   enhance({ app, siteData }) {
@@ -15,5 +18,5 @@ export default defineClientConfig({
       }
     }, { immediate: true })
   },
-  layouts: { HomeLayout, KnowledgeLayout, NotFound },
+  layouts: { HomeLayout, BlogLayout, KnowledgeLayout, NotFound, ResumeLayout },
 })

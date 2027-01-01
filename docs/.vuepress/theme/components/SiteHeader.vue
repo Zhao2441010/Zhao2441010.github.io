@@ -8,6 +8,7 @@ import { useRoute, useRouter, useSiteData } from 'vuepress/client'
 import { useDarkMode } from 'vuepress-theme-plume/composables'
 import { domains } from '../../navbar'
 
+const props = defineProps<{ blog?: boolean }>()
 const site = useSiteData()
 const route = useRoute()
 const router = useRouter()
@@ -25,7 +26,7 @@ const directory = ref(false)
 const emit = defineEmits<{ showDirectory: [] }>()
 
 function openDrawer(hasDirectory: boolean) {
-  directory.value = hasDirectory && preferredDirectory.value
+  directory.value = hasDirectory && (props.blog || preferredDirectory.value)
   drawer.value?.showModal()
   if (directory.value) emit('showDirectory')
 }
@@ -47,7 +48,7 @@ watchPostEffect(() => {
 // 只有手动切换栏目才保存，点选领域和面包屑定位只影响本次显示。
 function selectTab(showDirectory: boolean) {
   directory.value = showDirectory
-  setPreferredDirectory(showDirectory)
+  if (!props.blog) setPreferredDirectory(showDirectory)
   if (showDirectory) emit('showDirectory')
 }
 
@@ -143,7 +144,7 @@ defineExpose({ openSearch, openDirectory })
       <div>
         <button class="close" aria-label="关闭菜单" @click="drawer?.close()">×</button>
         <div v-if="$slots.directory" class="drawer-tabs">
-          <button :aria-pressed="directory" @click="selectTab(true)">目录</button>
+          <button :aria-pressed="directory" @click="selectTab(true)">{{ blog ? '博客' : '目录' }}</button>
           <button :aria-pressed="!directory" @click="selectTab(false)">全站</button>
         </div>
         <div v-show="directory" @click="($event.target as Element).closest('a') && closeDialogs()">
