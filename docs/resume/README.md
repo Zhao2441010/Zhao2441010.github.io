@@ -1,9 +1,10 @@
 ---
 layout: ResumeLayout
+title: Resume
 permalink: /resume/
 ---
 
-# 赵俊杰
+## 赵俊杰
 > 3159960251@qq.com  |  github.com/Zhao2441010\
 > **求职意向：Java后端开发实习生｜武汉｜可实习6个月，每周5天，随时到岗**
 
