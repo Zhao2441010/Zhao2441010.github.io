@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import VersionLink from './VersionLink.vue'
 import SearchPanel from './SearchPanel.vue'
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useKnowledgeMenu } from '../useKnowledgeMenu'
+import { nextTick, onMounted, onUnmounted, ref, useSlots, watch, watchPostEffect } from 'vue'
+import { requestDirectory, useKnowledgeMenu } from '../useKnowledgeMenu'
 import { useVersion } from '../useVersion'
 import { useRoute, useRouter, useSiteData } from 'vuepress/client'
 import { useDarkMode } from 'vuepress-theme-plume/composables'
@@ -12,8 +12,11 @@ const site = useSiteData()
 const route = useRoute()
 const router = useRouter()
 const dark = useDarkMode()
-const { pro, alternate } = useVersion()
-const { expanded, setExpanded, preferredDirectory, setPreferredDirectory } = useKnowledgeMenu()
+const { pro, alternate, versionPath, needsReload } = useVersion()
+const {
+  expanded, setExpanded, preferredDirectory, setPreferredDirectory, requestedDirectory,
+} = useKnowledgeMenu()
+const slots = useSlots()
 const trigger = ref<HTMLButtonElement>()
 const links = ref<HTMLElement>()
 const drawer = ref<HTMLDialogElement>()
@@ -32,7 +35,16 @@ function openDirectory() {
   drawer.value?.showModal()
 }
 
-// 只有手动切换栏目才保存，面包屑定位和无目录页面只影响本次显示。
+// 等路由关闭旧弹层、目标目录渲染后再打开。再次点选当前领域时路由不会变化。
+watchPostEffect(() => {
+  const target = requestedDirectory.value
+  if (!target || !slots.directory || route.fullPath !== versionPath(target)) return
+  requestedDirectory.value = ''
+  openDirectory()
+  emit('showDirectory')
+})
+
+// 只有手动切换栏目才保存，点选领域和面包屑定位只影响本次显示。
 function selectTab(showDirectory: boolean) {
   directory.value = showDirectory
   setPreferredDirectory(showDirectory)
@@ -49,9 +61,13 @@ function switchMobileVersion() {
 
 onMounted(async () => {
   const { __zhao05Drawer: state, ...query } = route.query
-  if (typeof state !== 'string' || !/^(site|directory)-(open|closed)$/.test(state)) return
+  if (typeof state !== 'string') return
+  // Pro 的 404 回到领域需要整页加载，无法沿用内存中的请求。
+  const domain = state === 'domain' && domains.find(item => versionPath(item.path) === route.path)
+  if (!domain && !/^(site|directory)-(open|closed)$/.test(state)) return
   // 先移除临时参数，避免刷新时再次打开，也避免路由监听器关闭刚恢复的抽屉。
   await router.replace({ path: route.path, query, hash: route.hash })
+  if (domain) return requestDirectory(domain.path)
   setPreferredDirectory(state.startsWith('directory-'))
   setExpanded(state.endsWith('-open'))
   if (window.matchMedia('(max-width: 900px)').matches) openDrawer(false)
@@ -136,8 +152,9 @@ defineExpose({ openSearch, openDirectory })
         <div v-show="!directory">
           <details :open="expanded">
             <summary @click.prevent="setExpanded(!expanded)">知识库</summary>
-            <VersionLink v-for="item in domains" :key="item.path" :to="item.path"
-                         @click="closeDialogs">{{ item.name }}</VersionLink>
+            <VersionLink v-for="item in domains" :key="item.path"
+                         :to="needsReload ? item.path + '?__zhao05Drawer=domain' : item.path"
+                         @click.left.exact="requestDirectory(item.path)">{{ item.name }}</VersionLink>
           </details>
           <VersionLink to="/blog/" @click="closeDialogs">博客</VersionLink>
           <a :href="alternate" @click.exact.prevent="switchMobileVersion">{{ pro ? 'Lite' : 'Pro' }}</a>
