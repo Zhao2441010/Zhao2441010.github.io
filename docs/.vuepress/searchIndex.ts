@@ -22,5 +22,5 @@ export async function buildSearch(app: App) {
     })
     return { ...article, domain: domain.name, lines }
   }))
-  await app.writeTemp('knowledge-search.json', JSON.stringify(index))
+  return JSON.stringify(index)
 }

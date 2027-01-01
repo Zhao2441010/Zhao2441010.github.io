@@ -1,16 +1,22 @@
 <script setup lang="ts">
 import VersionLink from './components/VersionLink.vue'
+import { computed } from 'vue'
+import { useBackground } from './useBackground'
+import { useVersion } from './useVersion'
 import { withBase } from 'vuepress/client'
 import { domains } from '../navbar'
 import { requestDirectory } from './useKnowledgeMenu'
 import SiteHeader from './components/SiteHeader.vue'
+const image = useBackground(computed(() => withBase('/home.png')))
+const { pro } = useVersion()
 </script>
 
 <template>
   <div class="site-shell">
     <SiteHeader />
     <main class="home">
-      <div class="panorama" aria-hidden="true" :style="{ backgroundImage: 'url(' + withBase('/home.png') + ')' }" />
+      <div v-if="image" class="panorama" :class="{ original: pro }" aria-hidden="true"
+           :style="{ backgroundImage: 'url(' + image + ')' }" />
       <nav aria-label="知识库入口">
         <VersionLink v-for="item in domains" :key="item.path" :to="item.path"
                      @click.left.exact="requestDirectory(item.path)">
@@ -37,6 +43,7 @@ import SiteHeader from './components/SiteHeader.vue'
 }
 
 .home .panorama { background-position: left bottom; }
+.home .original { position: absolute; }
 
 nav {
   display: grid;

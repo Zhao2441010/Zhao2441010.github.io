@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBackground } from './useBackground'
 import VersionLink from './components/VersionLink.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vuepress/client'
@@ -17,10 +18,12 @@ function goBack() {
   else if (needsReload.value) window.location.replace(versionPath('/'))
   else router.replace(versionPath('/'))
 }
+const image = useBackground()
 </script>
 
 <template>
-  <div class="site-shell">
+  <div class="site-shell" :class="{ illustrated: image }">
+    <div v-if="image" class="panorama" aria-hidden="true" :style="{ backgroundImage: 'url(' + image + ')' }" />
     <SiteHeader ref="header" />
     <main>
       <h1>404 · {{ invalidPage ? '当前分页不存在' : '页面不存在' }}</h1>
