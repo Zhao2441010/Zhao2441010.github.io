@@ -4,7 +4,7 @@ import { defineUserConfig } from 'vuepress'
 import { createPage } from 'vuepress/core'
 import { domains } from './navbar'
 import { plumeTheme } from 'vuepress-theme-plume'
-import { buildSearch } from './searchIndex'
+import { prepareResources, prepareImages } from './resources'
 import { blogTitle, listPath, pageCount } from './theme/blog'
 
 const base = process.env.VUEPRESS_BASE === '/Pro/' ? '/Pro/' : '/'
@@ -13,15 +13,27 @@ const target = process.argv[2] === 'dev' ? 'dev' : base === '/Pro/' ? 'pro' : 'l
 
 export default defineUserConfig({
   base,
+  public: resolve(import.meta.dirname, '.temp', target, 'public'),
   temp: resolve(import.meta.dirname, '.temp', target),
   cache: resolve(import.meta.dirname, '.cache', target),
   lang: 'zh-CN',
   title: 'Zhao05知识库',
   description: 'Zhao05知识库',
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: base + 'plume.svg' }]],
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/shared/icons/plume.svg' }]],
   pagePatterns: ['**/*.md', '!.vuepress/**', '!node_modules/**', '!demo/**', '!blog/catalog-1/**'],
   bundler: viteBundler({
     viteOptions: {
+      build: {
+        rolldownOptions: {
+          output: {
+            assetFileNames: asset => /\.(woff2?|ttf)$/i.test(asset.names[0] ?? '')
+              ? 'shared/fonts/[name]-[hash][extname]' : 'assets/[name]-[hash][extname]',
+          },
+        },
+      },
+      experimental: {
+        renderBuiltUrl: file => file.startsWith('shared/') ? '/' + file : undefined,
+      },
       server: {
         watch: {
           ignored: ['**/.vuepress/dist/**', '**/.vuepress/.temp/{lite,pro}/**', '**/.vuepress/.cache/{lite,pro}/**'],
@@ -43,6 +55,7 @@ export default defineUserConfig({
       }))
     }
   },
-  onPrepared: buildSearch,
+  extendsPage: prepareImages,
+  onPrepared: app => prepareResources(app, target),
   theme: plumeTheme({ search: false, autoFrontmatter: false }),
 })

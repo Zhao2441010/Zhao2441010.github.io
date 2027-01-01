@@ -4,14 +4,12 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  isolation: isolate;
 }
-.knowledge .panorama { position: fixed; }
 .knowledge.illustrated .site-header { background: color-mix(in srgb, var(--vp-c-bg) 78%, transparent); }
 .illustrated:not(.overview) :is(.directory, .outline) {
   background: color-mix(in srgb, var(--vp-c-bg) 62%, transparent);
 }
-.illustrated .reading {
+.illustrated :is(.reading, .blog-list) {
   background: color-mix(in srgb, var(--vp-c-bg) 68%, transparent);
 }
 .knowledge-frame { position: relative; display: flex; min-height: 0; flex: 1; }
@@ -27,7 +25,10 @@
   background: color-mix(in srgb, var(--vp-c-bg) 76%, transparent);
   box-shadow: 0 10px 38px rgb(26 74 88 / 10%);
 }
-.landscape { flex: 1; }
+.landscape { flex: 1; display: grid; place-items: center; }
+.overview-entry { text-align: center; }
+.overview-entry h1 { font-size: clamp(24px, 3vw, 36px); margin-bottom: 18px; }
+.overview-entry button { min-height: 44px; padding: 0 20px; color: var(--ink); border: 1px solid currentColor; border-radius: 8px; }
 .knowledge .side-switch {
   position: absolute;
   top: 50%;
@@ -67,7 +68,6 @@
 .reading-tools button { background: var(--vp-c-bg); border: 1px solid var(--vp-c-divider); border-radius: 8px; height: 38px; min-width: 38px; padding: 0 10px; }
 .reading-tools .both { font-size: 14px; }
 @media (max-width: 900px) {
-  .knowledge .panorama { background-position: 14% center; }
   .knowledge-frame :is(.directory,.outline,.side-switch,.both) { display: none; }
   .reading article { padding: 22px 20px 88px; }
   .reading-tools { bottom: 18px; right: 16px; }

@@ -4,9 +4,11 @@ import { usePageFrontmatter } from 'vuepress/client'
 import SiteHeader from './SiteHeader.vue'
 import ArticleDates from './ArticleDates.vue'
 import { read, save, useReading } from '../useReading'
+import { useBackground } from '../useBackground'
 import '../styles/knowledge.css'
 
-defineProps<{ image?: string, directoryLabel: string, blog?: boolean }>()
+const props = defineProps<{ image?: string, directoryLabel: string, blog?: boolean }>()
+const image = useBackground(computed(() => props.image ?? ''))
 const emit = defineEmits<{ showMobile: [], showDesktop: [] }>()
 const meta = usePageFrontmatter<{ title: string, articleId?: string, created: string, updated: string }>()
 const id = computed(() => meta.value.articleId)
@@ -61,7 +63,7 @@ async function copyLink() {
       </aside>
       <button class="side-switch left-switch" :aria-expanded="left" :aria-label="left ? '收起目录' : '展开目录'"
               :title="left ? '收起目录' : '展开目录'" @click="toggle('left')">{{ left ? '‹' : '›' }}</button>
-      <slot v-if="!id" />
+      <slot v-if="!id" :illustrated="!!image" />
       <template v-else>
         <main ref="pane" class="reading" @scroll.passive="track">
           <article :key="id">

@@ -5,8 +5,10 @@ import ReadingFrame from './components/ReadingFrame.vue'
 import VersionLink from './components/VersionLink.vue'
 import KnowledgeDirectory from './components/KnowledgeDirectory.vue'
 import { knowledge, parentKeys } from './knowledge'
+import { useVersion } from './useVersion'
 import { read, save } from './useReading'
 
+const { pro } = useVersion()
 const meta = usePageFrontmatter<{ domain: string, articleId?: string }>()
 const domain = computed(() => knowledge[meta.value.domain])
 const id = computed(() => meta.value.articleId)
@@ -60,7 +62,14 @@ watch([id, domain], restoreTree)
     <template #directory>
       <KnowledgeDirectory ref="directory" :domain="domain" :active="id" :expanded="expanded" @toggle="toggleFolder" />
     </template>
-    <main class="landscape" :aria-label="domain.name + '概览'" />
+    <template #default="{ illustrated }">
+      <main class="landscape" :aria-label="domain.name + '概览'">
+        <div v-if="!pro && !illustrated" class="overview-entry">
+          <h1>{{ domain.name }}</h1>
+          <button @click="frame?.openDirectory()">打开目录</button>
+        </div>
+      </main>
+    </template>
     <template #breadcrumbs>
       <VersionLink :to="domain.path">{{ domain.name }}</VersionLink>
       <template v-for="(title, i) in article.parents" :key="parents[i]">

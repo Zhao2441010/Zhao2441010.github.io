@@ -1,4 +1,5 @@
 .site-shell {
+  isolation: isolate;
   --ink: #14665f;
   --header-height: 64px;
   display: flex;
@@ -13,13 +14,15 @@
 [data-theme="dark"] .site-shell { --ink: #8cdad1; }
 
 .panorama {
-  position: absolute;
+  position: fixed;
   inset: 0;
   background: center / cover no-repeat;
   z-index: -1;
   pointer-events: none;
 }
 [data-theme="dark"] .site-shell .panorama { opacity: .38; }
+
+.illustrated > main { background: color-mix(in srgb, var(--vp-c-bg) 72%, transparent); }
 
 .site-shell :is(a, button, summary) {
   color: inherit;
@@ -89,6 +92,7 @@
 }
 
 @media (max-width: 900px) {
+  .panorama { background-position: 14% center; }
   .site-header .desktop { display: none; }
   .site-header > nav {
     display: grid;
