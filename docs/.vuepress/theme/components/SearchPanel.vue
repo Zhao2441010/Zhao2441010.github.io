@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { match, type Entry } from '../search'
+import { holdWarming } from '../proBackground'
 import { searchUrl } from '@temp/resources.js'
 import VersionLink from './VersionLink.vue'
 
@@ -17,12 +18,14 @@ async function open() {
   dialog.value?.showModal()
   if (entries.value) return
   failed.value = false
+  const resume = holdWarming()
   try {
     const response = await fetch(searchUrl)
     if (!response.ok) throw new Error('搜索索引不可用')
     entries.value = await response.json()
   }
   catch { failed.value = true }
+  finally { resume() }
 }
 function close() { dialog.value?.close() }
 function split(text: string) {

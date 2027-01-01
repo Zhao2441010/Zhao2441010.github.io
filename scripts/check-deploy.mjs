@@ -1,6 +1,7 @@
 // 同一份公开清单用于构建前检查和发布目录验收。运行时不需要笔记库。
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -19,17 +20,20 @@ const posts = json('docs/generated/data/blog.json')
 const pages = new Set(['/', '/resume/', '/blog/', '/404.html'])
 const articles = new Map()
 const visible = new Map()
-const resources = ['/home.png']
+const resources = new Map([['/', '/backgrounds/home.webp'], ['/blog/', '/backgrounds/blog.webp'],
+  ['default', '/backgrounds/default.webp'], ['/404.html', '/backgrounds/404error.webp']])
+const articleDomains = new Map()
 
 // 隐藏文章仍有公开副本，不能仅从目录和博客列表推算可直达页面。
 for (const file of globSync('docs/generated/{knowledge,blog}/**/*.md')) {
   const front = read(file).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)
   assert(front, '缺少文章元数据 ' + file)
-  const { articleId: id, permalink } = yaml(front[1])
+  const { articleId: id, permalink, domain } = yaml(front[1])
   assert(typeof id === 'string' && /^[\w-]+$/.test(id) && id !== 'page', '无效 ID ' + file)
   assert(!articles.has(id), '重复 ID ' + id)
   const type = file.split(/[\\/]/)[2] === 'blog' ? 'blog' : 'article'
   assert.equal(permalink, '/' + type + '/' + id + '/', file)
+  if (type === 'article') articleDomains.set(permalink, '/knowledge/' + domain + '/')
   articles.set(id, permalink)
   pages.add(permalink)
 }
@@ -46,7 +50,7 @@ function collect(nodes) {
 }
 for (const { slug, panorama } of domains) {
   pages.add('/knowledge/' + slug + '/')
-  if (panorama) resources.push(panorama)
+  if (panorama) resources.set('/knowledge/' + slug + '/', panorama)
   collect(trees[slug])
 }
 collect(posts)
@@ -57,7 +61,15 @@ function checkFile(file) {
   const stat = statSync(file)
   assert(stat.isFile() && stat.size, '资源为空 ' + file)
 }
-for (const path of [...resources, '/plume.svg']) checkFile(join('docs/.vuepress/public', path))
+checkFile('docs/.vuepress/public/plume.svg')
+const expected = {}
+for (const [key, path] of resources) {
+  assert(/^\/backgrounds\/[\w-]+\.webp$/.test(path), '无效背景路径 ' + path)
+  const bytes = readFileSync(join('docs/.vuepress/public', path))
+  assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', path)
+  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16)
+  expected[key] = '/Pro' + path.replace('.webp', '-' + hash + '.webp')
+}
 const background = readFileSync('docs/.vuepress/public/background-lite.webp')
 assert(background.length >= 100000 && background.length <= 200000, 'Lite 背景体积超出范围')
 
@@ -82,9 +94,15 @@ const liteImages = globSync('assets/background-*.webp', { cwd: target })
 assert.equal(liteImages.length, 1)
 assert(background.equals(readFileSync(join(target, liteImages[0]))))
 assert.equal(globSync('Pro/assets/background-*.webp', { cwd: target }).length, 0)
-for (const path of resources) {
-  checkFile(join(target, 'Pro', path))
-  assert(!existsSync(join(target, path)), 'Lite 包含高清背景 ' + path)
+assert(!existsSync(join(target, 'backgrounds')), 'Lite 包含 Pro 背景')
+assert.deepEqual(json(join(target, 'Pro/backgrounds.json')), expected)
+assert.equal(globSync('Pro/backgrounds/*', { cwd: target }).length, new Set(Object.values(expected)).size)
+for (const [key, path] of resources) {
+  assert(readFileSync(join(target, expected[key])).equals(readFileSync(join('docs/.vuepress/public', path))), path)
+}
+for (const prefix of ['', 'Pro']) {
+  for (const legacy of ['home.png', 'knowledge/*.png'])
+    assert.equal(globSync(legacy, { cwd: join(target, prefix) }).length, 0, '意外发布原图 ' + legacy)
 }
 const search = globSync('shared/search/*.json', { cwd: target })
 assert.equal(search.length, 1, '搜索索引缺失或重复')
@@ -114,6 +132,10 @@ function verifyBuild(prefix, version) {
     const $ = load(read(join(root, path, path.endsWith('/') ? 'index.html' : '')))
     assert.equal($('link[rel=icon]').attr('href'), '/shared/icons/plume.svg')
     if (!prefix) assert.equal($('.panorama[style]').length, 0, 'Lite 首屏提前加载背景 ' + url)
+    const key = articleDomains.get(path) ?? (path.startsWith('/blog/') ? '/blog/' : path)
+    const early = $('script[data-pro-background]')
+    assert.equal(early.length, prefix ? 1 : 0, '首屏背景数量错误 ' + url)
+    if (prefix) assert.equal(early.attr('data-pro-background'), expected[key] ?? expected.default, url)
     for (const img of $('.article-body img')) {
       const attrs = img.attribs
       assert(attrs.src.startsWith('/shared/images/') && attrs.loading === 'lazy' && +attrs.width && +attrs.height, url)

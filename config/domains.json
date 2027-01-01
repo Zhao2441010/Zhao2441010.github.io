@@ -1,8 +1,8 @@
 [
-  { "slug": "xinfa", "name": "学习方法", "panorama": "/knowledge/xinfa-begin.png" },
-  { "slug": "zhuxian", "name": "数理基础", "panorama": "/knowledge/zhuxian-v2.png" },
-  { "slug": "luxian", "name": "开发入门", "panorama": "/knowledge/luxian-v1.png" },
-  { "slug": "xianxian", "name": "中间件", "panorama": "/knowledge/xianxian.png" },
-  { "slug": "juexian", "name": "日志与追踪" },
-  { "slug": "zhuxianzhen", "name": "系统设计" }
+  { "slug": "xinfa", "name": "学习方法", "panorama": "/backgrounds/xinfa-begin.webp" },
+  { "slug": "zhuxian", "name": "数理基础", "panorama": "/backgrounds/zhuxian-v2.webp" },
+  { "slug": "luxian", "name": "开发入门", "panorama": "/backgrounds/luxian-v1.webp" },
+  { "slug": "xianxian", "name": "中间件", "panorama": "/backgrounds/xianxian.webp" },
+  { "slug": "juexian", "name": "日志与追踪", "panorama": "/backgrounds/juexian.webp" },
+  { "slug": "zhuxianzhen", "name": "系统设计", "panorama": "/backgrounds/zhentu.webp" }
 ]

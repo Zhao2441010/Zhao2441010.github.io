@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { usePageFrontmatter, withBase } from 'vuepress/client'
+import { usePageFrontmatter } from 'vuepress/client'
 import ReadingFrame from './components/ReadingFrame.vue'
 import VersionLink from './components/VersionLink.vue'
 import KnowledgeDirectory from './components/KnowledgeDirectory.vue'
 import { knowledge, parentKeys } from './knowledge'
-import { useVersion } from './useVersion'
 import { read, save } from './useReading'
 
-const { pro } = useVersion()
 const meta = usePageFrontmatter<{ domain: string, articleId?: string }>()
 const domain = computed(() => knowledge[meta.value.domain])
 const id = computed(() => meta.value.articleId)
@@ -16,7 +14,6 @@ const index = computed(() => domain.value.articles.findIndex(item => item.id ===
 const article = computed(() => domain.value.articles[index.value])
 const previous = computed(() => domain.value.articles[index.value - 1])
 const next = computed(() => domain.value.articles[index.value + 1])
-const image = computed(() => domain.value.panorama ? withBase(domain.value.panorama) : '')
 const frame = ref<InstanceType<typeof ReadingFrame>>()
 const directory = ref<InstanceType<typeof KnowledgeDirectory>>()
 const mobileTree = ref<InstanceType<typeof KnowledgeDirectory>>()
@@ -54,7 +51,7 @@ watch([id, domain], restoreTree)
 </script>
 
 <template>
-  <ReadingFrame ref="frame" :image="image" directory-label="领域目录"
+  <ReadingFrame ref="frame" :background-key="domain.path" directory-label="领域目录"
                 @show-desktop="directory?.locate()" @show-mobile="mobileTree?.locate()">
     <template #mobile>
       <KnowledgeDirectory ref="mobileTree" :domain="domain" :active="id" :expanded="expanded" @toggle="toggleFolder" />
@@ -64,7 +61,7 @@ watch([id, domain], restoreTree)
     </template>
     <template #default="{ illustrated }">
       <main class="landscape" :aria-label="domain.name + '概览'">
-        <div v-if="!pro && !illustrated" class="overview-entry">
+        <div v-if="!illustrated" class="overview-entry">
           <h1>{{ domain.name }}</h1>
           <button @click="frame?.openDirectory()">打开目录</button>
         </div>

@@ -21,8 +21,17 @@
   pointer-events: none;
 }
 [data-theme="dark"] .site-shell .panorama { opacity: .38; }
+.panorama.empty { display: none; }
+[data-pro-start] .panorama.empty {
+  display: block;
+  background-image: var(--pro-start);
+}
+@keyframes panorama-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-pro-start="fade"] .panorama.empty, .panorama.fade { animation: panorama-in 200ms ease-out; }
+}
 
-.illustrated > main { background: color-mix(in srgb, var(--vp-c-bg) 72%, transparent); }
+:is(.illustrated, [data-pro-start] .site-shell) > main { background: color-mix(in srgb, var(--vp-c-bg) 72%, transparent); }
 
 .site-shell :is(a, button, summary) {
   color: inherit;
