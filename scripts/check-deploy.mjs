@@ -9,6 +9,7 @@ import { promisify } from 'node:util'
 import { load } from 'cheerio'
 import httpServer from 'http-server'
 import { load as yaml } from 'js-yaml'
+import { parseHistory } from './history.mjs'
 
 const target = process.argv[2]
 assert(target, '指定 inputs 或合并后的站点目录')
@@ -23,12 +24,15 @@ const visible = new Map()
 const resources = new Map([['/', '/backgrounds/home.webp'], ['/blog/', '/backgrounds/blog.webp'],
   ['default', '/backgrounds/default.webp'], ['/404.html', '/backgrounds/404error.webp']])
 const articleDomains = new Map()
+const registry = 'docs/generated/data/history.json'
+const migrated = existsSync(registry)
 
 // 隐藏文章仍有公开副本，不能仅从目录和博客列表推算可直达页面。
 for (const file of globSync('docs/generated/{knowledge,blog}/**/*.md')) {
   const front = read(file).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)
   assert(front, '缺少文章元数据 ' + file)
-  const { articleId: id, permalink, domain } = yaml(front[1])
+  const { articleId: id, permalink, domain, bodyHash } = yaml(front[1])
+  assert(migrated ? /^[a-f0-9]{64}$/.test(bodyHash) : bodyHash === undefined, '历史表与文章迁移状态不符 ' + file)
   assert(typeof id === 'string' && /^[\w-]+$/.test(id) && id !== 'page', '无效 ID ' + file)
   assert(!articles.has(id), '重复 ID ' + id)
   const type = file.split(/[\\/]/)[2] === 'blog' ? 'blog' : 'article'
@@ -73,9 +77,23 @@ for (const [key, path] of resources) {
 const background = readFileSync('docs/.vuepress/public/background-lite.webp')
 assert(background.length >= 100000 && background.length <= 200000, 'Lite 背景体积超出范围')
 
-// 仅检查仍有现用目标的跨模块旧址。已删除文章不能由此推断重定向。
 const redirects = new Map()
-const history = execFileSync('git', [
+const removed = new Set()
+if (migrated) {
+  const data = parseHistory(read(registry))
+  const active = new Map()
+  for (const [id, { current, modules }] of Object.entries(data.articles)) {
+    const url = section => (section === 'blog' ? '/blog/' : '/article/') + id + '/'
+    if (current) active.set(id, url(current))
+    for (const section of modules) {
+      if (!current) removed.add(url(section))
+      else if (current !== section) redirects.set(url(section), url(current))
+    }
+  }
+  assert.deepEqual(active, articles, '站点副本与历史表不一致，禁止发布')
+}
+// 旧快照在正式接管前仍沿用 Git 校验。
+const history = migrated ? '' : execFileSync('git', [
   'log', '--first-parent', '--format=', '--name-only', '--diff-filter=A', '--no-renames',
   '--', ':(top)docs/generated/knowledge', ':(top)docs/generated/blog',
 ], { encoding: 'utf8' })
@@ -110,7 +128,7 @@ const searchPath = '/' + search[0].replaceAll('\\', '/')
 const index = json(join(target, searchPath))
 assert.equal(index.length, visible.size)
 assert.deepEqual(new Map(index.map(({ id, path }) => [id, path])), visible)
-const shared = /^\/shared\/(?:images\/[\da-f]{24}\.(?:png|jpg)|icons\/plume\.svg|fonts\/[\w.-]+\.(?:woff2?|ttf)|assets\/[\w.-]+\.(?:css|js))$/
+const shared = /^\/shared\/(?:images\/[\da-f]{24}\.(?:png|jpe?g|webp|gif|avif)|icons\/plume\.svg|fonts\/[\w.-]+\.(?:woff2?|ttf)|assets\/[\w.-]+\.(?:css|js))$/
 function checkResource(ref) {
   assert(shared.test(ref), '公共路径越界 ' + ref)
   checkFile(join(target, ref))
@@ -126,7 +144,9 @@ function verifyBuild(prefix, version) {
   assert(app.includes(searchPath), '未引用公共索引 ' + version)
   assert.equal(app.includes(liteImages[0].replaceAll('\\', '/')), !prefix, '背景路径错误 ' + version)
   assert.deepEqual(index, json(join('docs/.vuepress/.temp', version, 'public', searchPath)))
-  const images = new Map()
+  const images = []
+  for (const path of [...removed, ...redirects.keys()])
+    assert(!existsSync(join(root, path, 'index.html')), '过期页面仍存在 ' + path)
   for (const path of pages) {
     const url = prefix + path
     const $ = load(read(join(root, path, path.endsWith('/') ? 'index.html' : '')))
@@ -139,7 +159,7 @@ function verifyBuild(prefix, version) {
     for (const img of $('.article-body img')) {
       const attrs = img.attribs
       assert(attrs.src.startsWith('/shared/images/') && attrs.loading === 'lazy' && +attrs.width && +attrs.height, url)
-      images.set(attrs.src, path)
+      images.push([path, attrs.src, attrs.width, attrs.height, attrs.alt])
     }
     assert($('script[src]').length && $('link[rel=stylesheet]').length, '缺少脚本或样式 ' + url)
     const alternate = (prefix ? '' : '/Pro') + path
@@ -162,7 +182,14 @@ function verifyBuild(prefix, version) {
   }
   return images
 }
-assert.deepEqual(verifyBuild('', 'lite'), verifyBuild('/Pro', 'pro'), '两版插图不一致')
+const liteImagesInArticles = verifyBuild('', 'lite')
+assert.deepEqual(liteImagesInArticles, verifyBuild('/Pro', 'pro'), '两版插图不一致')
+const articleFiles = globSync('shared/images/*', { cwd: target }).map(file => '/' + file.replaceAll('\\', '/'))
+assert.deepEqual(new Set(articleFiles), new Set(liteImagesInArticles.map(([, src]) => src)), '实际插图和正文引用不符')
+for (const file of articleFiles) {
+  const digest = createHash('sha256').update(readFileSync(join(target, file))).digest('hex')
+  assert(file.startsWith('/shared/images/' + digest.slice(0, 24) + '.'), '插图摘要错误 ' + file)
+}
 if (process.argv[3] === '--static-only') {
   console.log('两版静态页面、资源和搜索验证通过')
   process.exit(0)
@@ -189,9 +216,14 @@ try {
     assert.match($('main h1').text(), /当前分页不存在/, missing)
     assert($('main a[href="' + prefix + '/blog/"]').length, '返回博客链接错误 ' + missing)
     assert($('main a[href="' + prefix + '/"]').length, '返回首页链接错误 ' + missing)
+    if (removed.size) {
+      const page = await render(prefix + removed.values().next().value)
+      assert.match(page('main h1').text(), /该文章已移除/)
+    }
     for (const [from, to] of redirects) {
-      const page = await render(prefix + from)
-      assert(page('article h1').length && page('a[href="' + (prefix ? '' : '/Pro') + to + '"]').length,
+      const suffix = '?check=1#intro'
+      const page = await render(prefix + from + suffix)
+      assert(page('article h1').length && page('a[href="' + (prefix ? '' : '/Pro') + to + suffix + '"]').length,
         '旧址未跳转到当前文章 ' + prefix + from)
     }
   }
