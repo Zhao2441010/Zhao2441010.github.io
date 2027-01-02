@@ -79,6 +79,27 @@ def wait_for_cache(page, version, count):
     raise AssertionError((backgrounds(), errors))
 
 
+def check_home_footer(page):
+    layer = page.locator('.home .panorama')
+    layer.wait_for()
+    rect = layer.bounding_box()
+    footer = page.locator('footer').bounding_box()
+    assert rect['y'] + rect['height'] <= footer['y'], (page.url, rect, footer)
+    assert page.locator('footer a:visible').count() == 3
+
+
+def test_home_footer():
+    p = new_page()
+    for path in ['/', '/Pro/']:
+        p.goto(origin + path)
+        check_home_footer(p)
+        p.locator('.theme-toggle.desktop').click()
+        check_home_footer(p)
+        p.locator('.theme-toggle.desktop').click()
+    p.context.close()
+    print('PASS home background stays above footer in Lite and Pro')
+
+
 def test_idle():
     p = new_page()
     p.goto(origin + '/Pro/')
@@ -181,6 +202,7 @@ def test_mobile_lite():
     assert p.locator('.panorama').evaluate('e=>getComputedStyle(e).animationDuration') == '0.2s'
     assert p.url == origin + '/'
     assert len(backgrounds()) == 1 and backgrounds()[0].startswith('/assets/background-')
+    check_home_footer(p)
     p.locator('main a').first.tap()
     p.wait_for_selector('.panorama')
     p.wait_for_selector('dialog.drawer[open]')
@@ -191,6 +213,7 @@ def test_mobile_lite():
     assert not any(path.startswith('/Pro/') for path in requests)
     p.goto(origin + '/Pro/')
     check_image(p, '/')
+    check_home_footer(p)
     p.locator('main a[href="/Pro/knowledge/zhuxianzhen/"]').tap()
     p.wait_for_selector('dialog.drawer[open]')
     check_image(p, '/knowledge/zhuxianzhen/')
@@ -356,7 +379,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=root)) as 
     try:
         with sync_playwright() as driver:
             browser = driver.chromium.launch(channel='chrome', headless=True)
-            for test in (test_idle, test_navigation, test_reading, test_mobile_lite, test_lite_delayed, test_fallback, test_version_switch, test_priority, test_early, test_slow):
+            for test in (test_home_footer, test_idle, test_navigation, test_reading, test_mobile_lite, test_lite_delayed, test_fallback, test_version_switch, test_priority, test_early, test_slow):
                 test()
                 assert not errors, errors
             browser.close()
