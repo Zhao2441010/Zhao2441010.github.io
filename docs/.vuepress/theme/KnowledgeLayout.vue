@@ -7,18 +7,20 @@ import KnowledgeDirectory from './components/KnowledgeDirectory.vue'
 import { knowledge, parentKeys } from './knowledge'
 import { read, save } from './useReading'
 
-const meta = usePageFrontmatter<{ domain: string, articleId?: string }>()
+const meta = usePageFrontmatter<{ domain: string, articleId?: string, parents?: string[] }>()
 const domain = computed(() => knowledge[meta.value.domain])
 const id = computed(() => meta.value.articleId)
 const index = computed(() => domain.value.articles.findIndex(item => item.id === id.value))
 const article = computed(() => domain.value.articles[index.value])
 const previous = computed(() => domain.value.articles[index.value - 1])
-const next = computed(() => domain.value.articles[index.value + 1])
+const next = computed(() => index.value < 0 ? undefined : domain.value.articles[index.value + 1])
 const frame = ref<InstanceType<typeof ReadingFrame>>()
 const directory = ref<InstanceType<typeof KnowledgeDirectory>>()
 const mobileTree = ref<InstanceType<typeof KnowledgeDirectory>>()
 const expanded = ref(new Set<string>())
-const parents = computed(() => parentKeys(article.value?.parents ?? []))
+const titles = computed(() => article.value?.parents ?? meta.value.parents ?? [])
+const parents = computed(() => parentKeys(titles.value))
+const folders = computed(() => new Set(domain.value.rows.flatMap(row => 'key' in row ? [row.key] : [])))
 
 function persist() {
   save('branches:' + domain.value.slug, JSON.stringify([...expanded.value]), 'sessionStorage')
@@ -34,7 +36,7 @@ function restoreTree() {
     if (Array.isArray(stored)) keys = stored
   }
   catch { /* 忽略损坏的会话数据 */ }
-  expanded.value = new Set([...keys, ...parents.value])
+  expanded.value = new Set([...keys, ...parents.value].filter(key => folders.value.has(key)))
   persist()
   directory.value?.locate()
 }
@@ -69,13 +71,14 @@ watch([id, domain], restoreTree)
     </template>
     <template #breadcrumbs>
       <VersionLink :to="domain.path">{{ domain.name }}</VersionLink>
-      <template v-for="(title, i) in article.parents" :key="parents[i]">
+      <template v-for="(title, i) in titles" :key="parents[i]">
         <span aria-hidden="true">›</span>
-        <button @click="reveal(i)">{{ title }}</button>
+        <button v-if="folders.has(parents[i])" @click="reveal(i)">{{ title }}</button>
+        <span v-else>{{ title }}</span>
       </template>
     </template>
     <template #adjacent>
-      <nav class="adjacent" aria-label="连续阅读">
+      <nav v-if="article" class="adjacent" aria-label="连续阅读">
         <VersionLink v-if="previous" :to="previous.path"><small>上一篇</small>{{ previous.title }}</VersionLink>
         <VersionLink v-if="next" class="next" :to="next.path"><small>下一篇</small>{{ next.title }}</VersionLink>
       </nav>

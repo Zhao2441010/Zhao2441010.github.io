@@ -32,6 +32,23 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install and test image encoder
+        run: |
+          python -m pip install --only-binary=:all: -r scripts/requirements-images.txt
+          python -B -m unittest discover -s scripts -p test_article_images.py
+
+      - name: Restore article image cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/article-images
+          key: images-${{ runner.os }}-${{ hashFiles('scripts/article_images.py', 'scripts/requirements-images.txt') }}-${{ hashFiles('docs/generated/assets/**') }}
+          restore-keys: |
+            images-${{ runner.os }}-${{ hashFiles('scripts/article_images.py', 'scripts/requirements-images.txt') }}-
+
       - name: Check public content
         run: node scripts/check-deploy.mjs inputs
 
