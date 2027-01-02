@@ -9,7 +9,6 @@ node_modules
 
 # 文档信息
 developdata
-AGENTS.md
 
 # 笔记同步的本机配置、索引、暂存文件与备份
 /config/knowledge.yaml
