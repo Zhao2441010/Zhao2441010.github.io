@@ -4,7 +4,8 @@ import { defineUserConfig } from 'vuepress'
 import { createPage } from 'vuepress/core'
 import { domains } from './navbar'
 import { plumeTheme } from 'vuepress-theme-plume'
-import { prepareResources, prepareImages } from './resources'
+import { prepareResources, prepareImages, packArticleImages } from './resources'
+import { syncedMarkdown } from './syncedMarkdown'
 import { blogTitle, listPath, pageCount } from './theme/blog'
 
 const base = process.env.VUEPRESS_BASE === '/Pro/' ? '/Pro/' : '/'
@@ -42,7 +43,14 @@ export default defineUserConfig({
     },
   }),
   shouldPrefetch: false,
+  extendsMarkdown(md) {
+    md.core.ruler.before('block', 'synced-markdown', state => {
+      if (state.env.frontmatter?.bodyHash && /^generated\/(blog|knowledge)\//.test(state.env.filePathRelative ?? ''))
+        state.src = syncedMarkdown(state.src)
+    })
+  },
   async onInitialized(app) {
+    if (target !== 'dev') packArticleImages(app)
     for (let page = 1; page <= pageCount; page++) {
       app.pages.push(await createPage(app, {
         path: listPath(page),

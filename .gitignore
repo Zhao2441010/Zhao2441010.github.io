@@ -17,6 +17,7 @@ AGENTS.md
 
 # vuepress 缓存与构建相关
 /.deploy/
+/.cache/article-images/
 docs/.vuepress/dist/
 docs/.vuepress/.temp/
 docs/.vuepress/.cache/

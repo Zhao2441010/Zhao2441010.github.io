@@ -1,5 +1,7 @@
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { parseHistory } from '../../scripts/history.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { tinyImageSize } from 'tiny-image-size'
@@ -15,29 +17,57 @@ export function prepareImages(page: Page) {
   const template = page.sfcBlocks.template
   if (!page.frontmatter.articleId || !template) return
   template.contentStripped = template.contentStripped.replace(
-    /<img src="(?:\.\.\/)+assets\/([a-f0-9]{24}\.(?:png|jpg))" alt=""(?: width="(\d+)")?\s*\/?>/gi,
-    (_, file, requested) => {
+    /<img src="(?:\.\.\/)+assets\/([a-f0-9]{24}\.(?:png|jpe?g|webp|gif|avif))" alt="([^"]*)"(?: width="(\d+)")?\s*\/?>/gi,
+    (_, file, alt, requested) => {
       const size = tinyImageSize(source('../generated/assets/' + file))
       if (!size) throw new Error('无法获取插图尺寸 ' + file)
       const width = Number(requested) || size.width
       const height = Math.round(width * size.height / size.width)
-      return '<ArticleImage src="/shared/images/' + file + '" width="' + width + '" height="' + height + '" />'
+      return '<ArticleImage src="/shared/images/' + file + '" alt="' + alt + '" width="' + width + '" height="' + height + '" />'
     },
   )
 }
 
+// 所有文章初始化后统一选择最小候选，在生成页面模块前替换引用。
+const articleImage = /(<ArticleImage src="\/shared\/images\/)([a-f0-9]{24}\.(?:png|jpe?g|webp|gif|avif))"/g
+export function packArticleImages(app: App) {
+  const templates = app.pages.flatMap(page => page.sfcBlocks.template ?? [])
+  const names = new Set(templates.flatMap(template =>
+    Array.from(template.contentStripped.matchAll(articleImage), match => match[2])))
+  if (!names.size) return
+  const script = resolve(import.meta.dirname, '../../scripts/article_images.py')
+  const output = execFileSync(process.env.PYTHON || 'python', [script, app.dir.public('shared/images')], {
+    encoding: 'utf8', input: JSON.stringify([...names]), windowsHide: true, maxBuffer: 16 * 1024 * 1024,
+  })
+  const { files, hits, before, after } = JSON.parse(output)
+  for (const template of templates) {
+    template.contentStripped = template.contentStripped.replace(articleImage, (_, prefix, name) => {
+      if (!files[name]) throw new Error('缺少打包后的插图 ' + name)
+      return prefix + files[name] + '"'
+    })
+  }
+  console.log('正文插图 %d → %d，缓存命中 %d，%d → %d 字节',
+    names.size, new Set(Object.values(files)).size, hits, before, after)
+}
+
 // 每种构建分别准备临时公共目录，避免让 Lite 复制 Pro 的原图。
 export async function prepareResources(app: App, target: 'lite' | 'pro' | 'dev') {
+  const file = resolve(import.meta.dirname, '../generated/data/history.json')
+  const legacy = !existsSync(file) && !app.pages.some(page => page.frontmatter.bodyHash)
+  const history = legacy ? { articles: {} } : parseHistory(readFileSync(file, 'utf8'))
+  await app.writeTemp('history.js', 'export const articles = JSON.parse(' + JSON.stringify(JSON.stringify(history.articles)) + ')')
   const index = await buildSearch(app)
   const searchUrl = '/shared/search/articles-' + hash(index) + '.json'
   const assets = new Map<string, string | Buffer>([
     [searchUrl, index],
     ['/shared/icons/plume.svg', source('public/plume.svg')],
   ])
-  for (const page of app.pages) {
-    const template = page.sfcBlocks.template?.contentStripped ?? ''
-    for (const [url, file] of template.matchAll(/\/shared\/images\/([a-f0-9]{24}\.(?:png|jpg))/gi)) {
-      assets.set(url, source('../generated/assets/' + file))
+  if (target === 'dev') {
+    for (const page of app.pages) {
+      const template = page.sfcBlocks.template?.contentStripped ?? ''
+      for (const [, , file] of template.matchAll(articleImage)) {
+        assets.set('/shared/images/' + file, source('../generated/assets/' + file))
+      }
     }
   }
   const proBackgrounds: Record<string, string> = {}

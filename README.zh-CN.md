@@ -20,7 +20,12 @@
 
 ```sh
 pnpm install
+python -m pip install -r scripts/requirements-images.txt
 ```
+
+生产构建使用 Python 3.13 和 Pillow 处理正文插图。可通过 `PYTHON` 指定解释器路径。开发预览直接使用原图，无需转码。运行 `python -B -m unittest discover -s scripts -p test_article_images.py` 检查图片处理。
+
+Lite 和 Pro 共用 `.cache/article-images/`。缓存按原图内容、脚本和编解码库版本更新，可在停止构建后清空重建。PNG 仅在无损 WebP 更小时替换，特殊色彩配置、动画和高位深图片保留原件。相同像素且色彩与方向兼容的普通图片共用最小文件。构建日志显示缓存命中数与输出体积。同步副本和笔记原图保持原样。
 
 ## Usage
 

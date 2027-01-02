@@ -7,6 +7,8 @@ import domains from '../../config/domains.json' with { type: 'json' }
 
 const base = resolve(import.meta.dirname, '../..')
 const output = resolve(base, 'docs/generated')
+if (existsSync(resolve(output, 'data/history.json')))
+  throw new Error('已完成首次迁移，请改用 pnpm sync:check 和 pnpm sync')
 const cache = resolve(base, '.sync/files.json')
 const { source, exclude = [], hidden = [] } = load(readFileSync(resolve(base, 'config/knowledge.yaml'), 'utf8'))
 const excluded = new Set(exclude.map(item => item.dir))
