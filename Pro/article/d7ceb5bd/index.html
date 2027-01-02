@@ -1,0 +1,709 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="generator" content="VuePress 2.0.0-rc.33" /><meta name="theme" content="VuePress Theme Plume 1.0.0-rc.221" /><script id="check-mac-os">document.documentElement.classList.toggle('mac', /Mac|iPhone|iPod|iPad/i.test(navigator.platform))</script><script id="check-dark-mode">;(function () {const um= localStorage.getItem('vuepress-theme-appearance') || 'auto';const sm = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;const isDark = um === 'dark' || (um !== 'light' && sm);document.documentElement.dataset.theme = isDark ? 'dark' : 'light';})();</script><link rel="icon" type="image/svg+xml" href="/shared/icons/plume.svg"><title>并查集 | Zhao05知识库</title><meta name="description" content="Zhao05知识库"><script data-pro-background="/Pro/backgrounds/zhuxian-v2-cfb5b9074bb924a1.webp">
+    (function(url){
+      const request = (async function loadPicture(url, name, priority) {
+	async function decode(response) {
+		if (!response.ok) throw new Error("背景请求失败");
+		const blob = await response.blob();
+		const image = URL.createObjectURL(blob);
+		try {
+			const probe = new Image();
+			probe.src = image;
+			await probe.decode();
+			return {
+				image,
+				blob
+			};
+		} catch (error) {
+			URL.revokeObjectURL(image);
+			throw error;
+		}
+	}
+	if (priority !== "low") try {
+		const hit = await caches.match(url, { cacheName: name });
+		if (hit) return {
+			image: (await decode(hit)).image,
+			fade: false
+		};
+	} catch {}
+	const { image, blob } = await decode(await fetch(url, { priority }));
+	try {
+		caches.open(name).then((bucket) => bucket.put(url, new Response(blob))).catch(() => {});
+	} catch {}
+	return {
+		image,
+		fade: true
+	};
+})(url, 'zhao05-pro-background', 'high').catch(() => undefined)
+      window.__proBackground = {url, request}
+      request.then(picture => {
+        if (!picture || window.__proBackground?.request !== request) return
+        const root = document.documentElement
+        root.style.setProperty('--pro-start', 'url("' + picture.image + '")')
+        root.dataset.proStart = picture.fade ? 'fade' : 'cached'
+      })
+    })(document.currentScript.dataset.proBackground)</script><link rel="preload" href="/shared/assets/style-Ma5XS-3P.css" as="style"><link rel="stylesheet" href="/shared/assets/style-Ma5XS-3P.css"><link rel="modulepreload" href="/Pro/assets/app-CBg14Ccd.js"><link rel="modulepreload" href="/Pro/assets/vendor~app-DsI3VOfS.js"><link rel="modulepreload" href="/shared/assets/vue-3jyY25pa.js"><link rel="modulepreload" href="/Pro/assets/d7ceb5bd-BlQeH_kl.js"></head><body><div id="app"><!--[--><div class="site-shell knowledge"><div class="empty panorama" aria-hidden="true" style=""></div><header class="site-header"><nav aria-label="全站导航"><button class="mobile" aria-label="菜单" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"></path></svg></button><div class="domain-menu desktop"><a href="/Pro/" class="brand"><!--[-->Zhao05知识库<!--]--></a><div id="domains" style="display:none;"><!--[--><a href="/Pro/knowledge/xinfa/" class=""><!--[-->学习方法<!--]--></a><a href="/Pro/knowledge/zhuxian/" class=""><!--[-->数理基础<!--]--></a><a href="/Pro/knowledge/luxian/" class=""><!--[-->开发入门<!--]--></a><a href="/Pro/knowledge/xianxian/" class=""><!--[-->中间件<!--]--></a><a href="/Pro/knowledge/juexian/" class=""><!--[-->日志与追踪<!--]--></a><a href="/Pro/knowledge/zhuxianzhen/" class=""><!--[-->系统设计<!--]--></a><!--]--></div><button class="desktop" aria-controls="domains" aria-expanded="false">知识库</button></div><a href="/Pro/blog/" class="desktop"><!--[-->博客<!--]--></a><button class="search-trigger" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"></circle><path d="m16 16 5 5"></path></svg> 搜索 </button><a class="desktop" href="/article/d7ceb5bd/">Lite</a><button type="button" class="theme-toggle desktop" aria-label="切换到深色模式" title="切换到深色模式" data-v-3361abde><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" data-v-3361abde><path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3A7.3 7.3 0 0 0 21 12.8Z" data-v-3361abde></path><g class="sun" data-v-3361abde><circle cx="12" cy="12" r="4.25" data-v-3361abde></circle><path d="M12 1.8v2.4 M12 19.8v2.4 M1.8 12h2.4 M19.8 12h2.4 M4.8 4.8l1.7 1.7 M17.5 17.5l1.7 1.7 M4.8 19.2l1.7-1.7 M17.5 6.5l1.7-1.7" data-v-3361abde></path></g></svg></button><a href="/Pro/resume/" class="desktop"><!--[-->个人简历<!--]--></a><a href="/Pro/" class="mobile" aria-label="返回首页"><!--[--><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-8 10 8M5 9v12h5v-7h4v7h5V9"></path></svg><!--]--></a></nav><dialog class="drawer" aria-label="全站导航"><div><button class="close" aria-label="关闭菜单">×</button><div class="drawer-tabs"><button aria-pressed="false">目录</button><button aria-pressed="true">全站</button></div><div style="display:none;"><!--[--><!--[--><div class="knowledge-directory"><a href="/Pro/knowledge/zhuxian/" class="domain-root"><!--[--><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9v6"></path></svg> 数理基础<!--]--></a><!--[--><!--[--><button class="directory-entry folder" data-folder="0数学基础" style="--depth:0;" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg> 0数学基础</button><!--]--><!--[--><button class="directory-entry folder" data-folder="0四大件" style="--depth:0;" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg> 0四大件</button><!--]--><!--[--><button class="directory-entry folder" data-folder="0Coder基础" style="--depth:0;" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg> 0Coder基础</button><!--]--><!--]--></div><!--]--><!--]--></div><div style=""><details><summary>知识库</summary><!--[--><a href="/Pro/knowledge/xinfa/" class=""><!--[-->学习方法<!--]--></a><a href="/Pro/knowledge/zhuxian/" class=""><!--[-->数理基础<!--]--></a><a href="/Pro/knowledge/luxian/" class=""><!--[-->开发入门<!--]--></a><a href="/Pro/knowledge/xianxian/" class=""><!--[-->中间件<!--]--></a><a href="/Pro/knowledge/juexian/" class=""><!--[-->日志与追踪<!--]--></a><a href="/Pro/knowledge/zhuxianzhen/" class=""><!--[-->系统设计<!--]--></a><!--]--></details><a href="/Pro/blog/" class=""><!--[-->博客<!--]--></a><a href="/article/d7ceb5bd/">Lite</a><button type="button" class="theme-toggle" aria-label="切换到深色模式" title="切换到深色模式" data-v-3361abde><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" data-v-3361abde><path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3A7.3 7.3 0 0 0 21 12.8Z" data-v-3361abde></path><g class="sun" data-v-3361abde><circle cx="12" cy="12" r="4.25" data-v-3361abde></circle><path d="M12 1.8v2.4 M12 19.8v2.4 M1.8 12h2.4 M19.8 12h2.4 M4.8 4.8l1.7 1.7 M17.5 17.5l1.7 1.7 M4.8 19.2l1.7-1.7 M17.5 6.5l1.7-1.7" data-v-3361abde></path></g></svg></button><a href="/Pro/resume/" class=""><!--[-->个人简历<!--]--></a></div></div></dialog><dialog class="search" aria-label="全站搜索" data-v-3afa54b5><div data-v-3afa54b5><button class="close" aria-label="关闭搜索" data-v-3afa54b5>×</button><input value="" autofocus type="search" aria-label="搜索文章" placeholder="搜索文章" data-v-3afa54b5><p data-v-3afa54b5>正在加载…</p><!--[--><!--]--><small data-v-3afa54b5>按 Esc 或点击面板外部关闭</small></div></dialog></header><div class="knowledge-frame"><aside aria-label="领域目录" class="directory" style=""><!--[--><div class="knowledge-directory"><a href="/Pro/knowledge/zhuxian/" class="domain-root"><!--[--><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9v6"></path></svg> 数理基础<!--]--></a><!--[--><!--[--><button class="directory-entry folder" data-folder="0数学基础" style="--depth:0;" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg> 0数学基础</button><!--]--><!--[--><button class="directory-entry folder" data-folder="0四大件" style="--depth:0;" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg> 0四大件</button><!--]--><!--[--><button class="directory-entry folder" data-folder="0Coder基础" style="--depth:0;" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg> 0Coder基础</button><!--]--><!--]--></div><!--]--></aside><button class="side-switch left-switch" aria-expanded="true" aria-label="收起目录" title="收起目录">‹</button><!--[--><main class="reading"><article><nav class="crumbs" aria-label="面包屑"><!--[--><a href="/Pro/knowledge/zhuxian/" class=""><!--[-->数理基础<!--]--></a><!--[--><!--[--><span aria-hidden="true">›</span><button>0四大件</button><!--]--><!--[--><span aria-hidden="true">›</span><button>数据结构与算法</button><!--]--><!--[--><span aria-hidden="true">›</span><button>图论,通达与最近</button><!--]--><!--]--><!--]--><span aria-hidden="true">›</span>并查集</nav><h1 class="article-title">并查集</h1><div class="metadata"><time datetime="2026-08-09T12:16:01.186Z">创建于 2026-08-09 20:16</time><time datetime="2026-12-16T11:23:08.859Z">更新于 2026-12-16 19:23</time></div><div class="vp-doc article-body"><div><p><code>改自联合集训教案</code></p><hr><p>#用法: 并查集是维护<strong>同类</strong>或<strong>联通</strong>关系的数据结构</p><p>#两种优化 : <strong>路径压缩</strong>,<strong>按秩合并</strong><strong>路径压缩</strong>是<strong>忽略具体加入顺序,只保留关系</strong><strong>按秩合并</strong>是<strong>降低树的高度</strong></p><p>#其他并查集 :<strong>带权并查集</strong>,持久化并查集,可撤销并查集</p><p>#题单 :https://www.luogu.com.cn/training/1069843#problems</p><hr><h4 id="举例" tabindex="-1"><a class="header-anchor" href="#举例"><span>举例:</span></a></h4><p>. 已知a和b同班,b和d同班......如何快速求出x和y<strong>是不是同班同学</strong> . 图上某些点在不在一个<strong>联通块</strong>也就是能不能到达</p><hr><h2 id="普通并查集o-1-n-便于理解-实际不用-速度很慢" tabindex="-1"><a class="header-anchor" href="#普通并查集o-1-n-便于理解-实际不用-速度很慢"><span>普通并查集O(1~n): 便于理解,实际不用,速度很慢</span></a></h2><p>用<strong>最上层(根节点)的标号表示集合</strong> 所有元素都可以找到根节点<span class="article-image" style="width:1280px;aspect-ratio:1280/405;" data-v-86ee2149><img src="/shared/images/7fd32104f1bc418fca326a72.webp" width="1280" height="405" alt="" loading="lazy" decoding="async" data-v-86ee2149></span></p><h2 id="每次合并-把x的根节点fx添加到y的根节点fy" tabindex="-1"><a class="header-anchor" href="#每次合并-把x的根节点fx添加到y的根节点fy"><span>每次合并,把x的<strong>根节点fx</strong>添加到y的<strong>根节点fy</strong></span></a></h2><span class="article-image" style="width:1920px;aspect-ratio:1920/801;" data-v-86ee2149><img src="/shared/images/cc091c3eb82327da90635c1b.jpg" width="1920" height="801" alt="" loading="lazy" decoding="async" data-v-86ee2149></span><div class="language- line-numbers-mode" data-highlighter="shiki" data-ext="" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;"><pre class="shiki shiki-themes vitesse-light vitesse-dark vp-code"><code class="language-"><span class="line"><span>const int N= +9;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>int f[N];//f[i]是i的上一级节点,f[i]==i说明该节点是根节点</span></span>
+<span class="line"><span>int sz[N];//sz[i]记录集合i有多少元素</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void init(){</span></span>
+<span class="line"><span>	for(int i=0;i&lt;N;i++){</span></span>
+<span class="line"><span>		f[i]=i;//i自己就是一个集合</span></span>
+<span class="line"><span>		sz[i]=1;//元素一个</span></span>
+<span class="line"><span>	}</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>int fin(int x){</span></span>
+<span class="line"><span>	if(x==f[x]){</span></span>
+<span class="line"><span>	//找到根节点 -&gt;根节点i的下标就代表这个集合</span></span>
+<span class="line"><span>	//一个集合中所有的元素最终都能找到根节点i</span></span>
+<span class="line"><span>		return x;</span></span>
+<span class="line"><span>	}</span></span>
+<span class="line"><span>	return fin(f[x]);</span></span>
+<span class="line"><span>	//没有路径压缩,逐层向上找</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void uni(int x,int y){</span></span>
+<span class="line"><span>	int fx=fin(x),fy=fin(y);</span></span>
+<span class="line"><span>	//先找他们分别属于哪个集合</span></span>
+<span class="line"><span>	if(fx==fy)return ;</span></span>
+<span class="line"><span>	//属于同一个,避免重复合并</span></span>
+<span class="line"><span>	f[fx]=fy;</span></span>
+<span class="line"><span>	//把x的根节点加到y的根节点上</span></span>
+<span class="line"><span>	//注意,我们在加入时不考虑具体是通过谁加入,而是直接加在根节点</span></span>
+<span class="line"><span>	</span></span>
+<span class="line"><span>	sz[fy]+=sz[fx];</span></span>
+<span class="line"><span>	//把fx的元素数量加到fy上</span></span>
+<span class="line"><span>}</span></span></code></pre><div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0;"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><h2 id="路径压缩o-1-查找后将路径节点都添加到根节点上" tabindex="-1"><a class="header-anchor" href="#路径压缩o-1-查找后将路径节点都添加到根节点上"><span>路径压缩O(1):查找后将路径节点都添加到根节点上</span></a></h2><span class="article-image" style="width:1280px;aspect-ratio:1280/405;" data-v-86ee2149><img src="/shared/images/d76042c073c1cbb7fd6ce777.jpg" width="1280" height="405" alt="" loading="lazy" decoding="async" data-v-86ee2149></span><p>只需要fin的修改一行</p><div class="language- line-numbers-mode" data-highlighter="shiki" data-ext="" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;"><pre class="shiki shiki-themes vitesse-light vitesse-dark vp-code"><code class="language-"><span class="line"><span>int fin(int x){</span></span>
+<span class="line"><span>    if(x==f[x]){</span></span>
+<span class="line"><span>        return x;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    return f[x]=fin(f[x]);</span></span>
+<span class="line"><span>    //路径压缩,将路径上的点加到根节点上</span></span>
+<span class="line"><span>}</span></span></code></pre><div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0;"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><h2 id="按秩合并o-α-将低树加到-高树的根节点-上" tabindex="-1"><a class="header-anchor" href="#按秩合并o-α-将低树加到-高树的根节点-上"><span>按秩合并O(α):将低树加到&quot;高树的根节点&quot;上</span></a></h2><span class="article-image" style="width:1920px;aspect-ratio:1920/801;" data-v-86ee2149><img src="/shared/images/cc091c3eb82327da90635c1b.jpg" width="1920" height="801" alt="" loading="lazy" decoding="async" data-v-86ee2149></span><p>新增ran数组记录rank-&gt;最高的树高</p><div class="language- line-numbers-mode" data-highlighter="shiki" data-ext="" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;"><pre class="shiki shiki-themes vitesse-light vitesse-dark vp-code"><code class="language-"><span class="line"><span>int f[N];</span></span>
+<span class="line"><span>int sz[N];</span></span>
+<span class="line"><span>int ran[N];</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void init(){</span></span>
+<span class="line"><span>    for(int i=0;i&lt;N;i++){</span></span>
+<span class="line"><span>        f[i]=i;</span></span>
+<span class="line"><span>        sz[i]=1;  </span></span>
+<span class="line"><span>        ran[i]=0;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void uni(int x,int y){</span></span>
+<span class="line"><span>    int fx=fin(x),fy=fin(y);</span></span>
+<span class="line"><span>    if(fx==fy)return ;</span></span>
+<span class="line"><span>    if(ran[fx]==ran[fy]){</span></span>
+<span class="line"><span>    //只有秩相等才加1</span></span>
+<span class="line"><span>        f[fx]=fy;//把fx加到fy上</span></span>
+<span class="line"><span>        sz[fy]+=sz[fx];</span></span>
+<span class="line"><span>        ran[fy]++;//被加的秩+1</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    else if(ran[fx]&gt;ran[fy]){</span></span>
+<span class="line"><span>    //把低秩的加到高秩上面</span></span>
+<span class="line"><span>        f[fy]=fx;</span></span>
+<span class="line"><span>        sz[fx]+=sz[fy];</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    else{</span></span>
+<span class="line"><span>        f[fx]=fy;</span></span>
+<span class="line"><span>        sz[fy]+=sz[fx];</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre><div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0;"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>ps: <strong>一般情况下,只使用路径压缩即可 使用按秩合并一般不能使用路径压缩(路径压缩破坏了按秩合并的信息)</strong></p><h2 id="带权并查集" tabindex="-1"><a class="header-anchor" href="#带权并查集"><span>带权并查集</span></a></h2><p>我们维护的并查集既有同类关系,也有<strong>权值信息</strong> 1.信息<strong>可以传递到根节点</strong>,那么可以用<strong>路径合并或按秩压缩</strong><strong>不能传递</strong>,那么<strong>只能用按秩压缩</strong> #传递的意思是当前节点相对于父节点的信息可以通过路径转化为相对根节点的信息</p><p>2.要在<strong>查找(fin),初始化(init)和合并(uni)时正确维护权值信息</strong><strong>初始化</strong>的维护是要<strong>节点存储信息是自己的信息</strong><strong>查找</strong>的维护是在<strong>路径压缩时将信息维护成为相对根节点信息</strong>或者取得值 <strong>合并</strong>的维护是在<strong>合并x,y时由x,y的信息正确合并根节点fx,fy的信息</strong></p><p>https://www.luogu.com.cn/problem/P2024 <span class="article-image" style="width:774px;aspect-ratio:774/701;" data-v-86ee2149><img src="/shared/images/15c2e8fca80dcf3fa040f4f1.webp" width="774" height="701" alt="" loading="lazy" decoding="async" data-v-86ee2149></span></p><div class="language- line-numbers-mode" data-highlighter="shiki" data-ext="" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;"><pre class="shiki shiki-themes vitesse-light vitesse-dark vp-code"><code class="language-"><span class="line"><span>环形   a-&gt;b-&gt;c-&gt;a</span></span>
+<span class="line"><span>    用一种动物去表示其他的动物</span></span>
+<span class="line"><span>    同类距离0 食物距离1,天敌距离2</span></span>
+<span class="line"><span>那么 </span></span>
+<span class="line"><span>	用dis[x]存x与父节点关系</span></span>
+<span class="line"><span>	0同类,1 x是父节点食物,2 x吃父</span></span>
+<span class="line"><span>	</span></span>
+<span class="line"><span>	关系传递是(dis[a]+dis[b])mod3</span></span>
+<span class="line"><span>	</span></span>
+<span class="line"><span>在init中正确让节点指向自己</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void init(){</span></span>
+<span class="line"><span>	for(int i=1;i&lt;N;i++){</span></span>
+<span class="line"><span>        f[i]=i;</span></span>
+<span class="line"><span>        dis[i]=0;</span></span>
+<span class="line"><span>        //自己和自己同类</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>	</span></span>
+<span class="line"><span>在fin中维护路径压缩:</span></span>
+<span class="line"><span>int fin(int x){</span></span>
+<span class="line"><span>    if(x==f[x]){</span></span>
+<span class="line"><span>        return x;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    int fx=fin(f[x]);</span></span>
+<span class="line"><span>	//将父节点压到根节点上</span></span>
+<span class="line"><span>    dis[x]=(dis[x]+dis[f[x]])%3;</span></span>
+<span class="line"><span>	//由自己相对于父节点,父节点相对于根节点的信息</span></span>
+<span class="line"><span>	//将自己的信息更新为相对根节点的信息</span></span>
+<span class="line"><span>    return f[x]=fx;</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>在uni中由x,y的信息正确合并fx,fy</span></span>
+<span class="line"><span>void uni(int x,int y,int val){</span></span>
+<span class="line"><span>//x到y的关系是val</span></span>
+<span class="line"><span>    int fx=fin(x),fy=fin(y);</span></span>
+<span class="line"><span>    if(fx==fy)return ;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    //x-&gt;fx的关系是dis[x]</span></span>
+<span class="line"><span>    //y-&gt;fy的关系是dis[y]</span></span>
+<span class="line"><span>    //x-&gt;y的关系是val</span></span>
+<span class="line"><span>    </span></span>
+<span class="line"><span>    //把fx加到fy上 fx-&gt;fy</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    //x-&gt;fy是dis[x]+dis[fx]</span></span>
+<span class="line"><span>    //       x-&gt;fx  fx-&gt;fy</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    //   也是val+dis[y]</span></span>
+<span class="line"><span>	//      x-&gt;y y-&gt;fy</span></span>
+<span class="line"><span>	</span></span>
+<span class="line"><span>    f[fx]=fy;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    dis[fx]=((val+dis[y]-dis[x])%3+3)%3;</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void solve(){</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    int n,q;</span></span>
+<span class="line"><span>    cin&gt;&gt;n&gt;&gt;q;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    for(int i=1;i&lt;=n;i++){</span></span>
+<span class="line"><span>        f[i]=i;</span></span>
+<span class="line"><span>        dis[i]=0;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    int num=0;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    while(q--){</span></span>
+<span class="line"><span>    </span></span>
+<span class="line"><span>        int md,x,y;</span></span>
+<span class="line"><span>        cin&gt;&gt;md&gt;&gt;x&gt;&gt;y;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        if(x&gt;n||y&gt;n||x&lt;0||y&lt;0){</span></span>
+<span class="line"><span>            num++;</span></span>
+<span class="line"><span>            continue;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>        </span></span>
+<span class="line"><span>        int fx=fin(x),fy=fin(y);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        if(md==1){</span></span>
+<span class="line"><span>            if(fx==fy){</span></span>
+<span class="line"><span>            //已经在一个集合</span></span>
+<span class="line"><span>                if(dis[x]==dis[y]){</span></span>
+<span class="line"><span>                    // cout&lt;&lt;&quot;YES&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                }else{</span></span>
+<span class="line"><span>                    // cout&lt;&lt;&quot;NO&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                    num++;</span></span>
+<span class="line"><span>                }</span></span>
+<span class="line"><span>            }else{</span></span>
+<span class="line"><span>                // cout&lt;&lt;&quot;YES&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                uni(x,y,0);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }else{</span></span>
+<span class="line"><span>            if(fx==fy){</span></span>
+<span class="line"><span>            //已经在一个集合</span></span>
+<span class="line"><span>            </span></span>
+<span class="line"><span>                //x-&gt;root dis[x]</span></span>
+<span class="line"><span>                //y-&gt;root dis[y]</span></span>
+<span class="line"><span>                //x-&gt;root=x-&gt;y-&gt;root</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>                int disxy=((dis[x]-dis[y])%3+3)%3;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>                if(disxy==2){</span></span>
+<span class="line"><span>                    // cout&lt;&lt;&quot;YES&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                }else{</span></span>
+<span class="line"><span>                    // cout&lt;&lt;&quot;NO&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                    num++;</span></span>
+<span class="line"><span>                }</span></span>
+<span class="line"><span>            }else{</span></span>
+<span class="line"><span>                // cout&lt;&lt;&quot;YES&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                uni(x,y,2);</span></span>
+<span class="line"><span>                //x吃y,x到y距离2</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    cout&lt;&lt;num&lt;&lt;endl;</span></span>
+<span class="line"><span>}</span></span></code></pre><div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0;"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>https://acm.hdu.edu.cn/contest/problem?cid=1235&amp;pid=1011 <span class="article-image" style="width:1034px;aspect-ratio:1034/846;" data-v-86ee2149><img src="/shared/images/b07d58a5f9cd750cacfef696.webp" width="1034" height="846" alt="" loading="lazy" decoding="async" data-v-86ee2149></span></p><div class="language- line-numbers-mode" data-highlighter="shiki" data-ext="" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;"><pre class="shiki shiki-themes vitesse-light vitesse-dark vp-code"><code class="language-"><span class="line"><span>//我们有若干组xi+xj=2c按照顺序给出</span></span>
+<span class="line"><span>//根据已有的条件去判断</span></span>
+<span class="line"><span>//对于正确的,我们加入已有条件</span></span>
+<span class="line"><span>//对于错误的,我们不进行额外处理</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>//根据一组xi+xj=val1,我们可以写出xj=val1-k1*xi k1=1的表达式</span></span>
+<span class="line"><span>//用xi去表示xj</span></span>
+<span class="line"><span>//  下一组xj+xk=val2,那么xk=val2-k2*xj k2=1</span></span>
+<span class="line"><span>//  带入xj=val1-1*xi,那么xk=val2-k2*(val1-k1*xi)</span></span>
+<span class="line"><span>//                      xk=(val2-val1)- (-1*k1*k2) xi</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>//那么,我们可以选择一个点作为根节点来表示其他的x</span></span>
+<span class="line"><span>//他们之间的信息可以通过xk=(val2-val1)- (-1*k1*k2) xi来传递</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>//不妨设计并查集状态为 x[i]=vali-ki*x[f[i]]</span></span>
+<span class="line"><span>struct node{</span></span>
+<span class="line"><span>    int fa;</span></span>
+<span class="line"><span>    int val;</span></span>
+<span class="line"><span>    int k;</span></span>
+<span class="line"><span>//a[i]=val-k*a[fa]</span></span>
+<span class="line"><span>}a[N];</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>对于init的维护</span></span>
+<span class="line"><span>void init(int n){</span></span>
+<span class="line"><span>    for(int i=1;i&lt;=n;i++){</span></span>
+<span class="line"><span>    //a[i]=0- -1*a[i]</span></span>
+<span class="line"><span>        a[i].fa=i;</span></span>
+<span class="line"><span>        a[i].val=0;</span></span>
+<span class="line"><span>        a[i].k=-1;</span></span>
+<span class="line"><span>        </span></span>
+<span class="line"><span>        //本题额外维护的信息</span></span>
+<span class="line"><span>        //分别表示是否有值与数值</span></span>
+<span class="line"><span>        hav[i]=0;</span></span>
+<span class="line"><span>        ans[i]=INF;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>对于fin的维护  路径压缩的维护</span></span>
+<span class="line"><span>int fin(int x){</span></span>
+<span class="line"><span>    if(a[x].fa==x){</span></span>
+<span class="line"><span>        return x;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    else{</span></span>
+<span class="line"><span>        int rt=fin(a[x].fa);</span></span>
+<span class="line"><span>        //先把自己的父节点压到根上</span></span>
+<span class="line"><span>        //通过xk=(val2-val1)- (-1*k1*k2) xi来更新val,k</span></span>
+<span class="line"><span>        a[x].val=a[x].val-a[x].k*a[a[x].fa].val;</span></span>
+<span class="line"><span>        a[x].k=-1*a[x].k*a[a[x].fa].k;</span></span>
+<span class="line"><span>        a[x].fa=rt;</span></span>
+<span class="line"><span>        return rt;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>对uni的维护</span></span>
+<span class="line"><span>这里是根据x和y去合并fx和fy</span></span>
+<span class="line"><span>需要正确处理fx和fy的关系</span></span>
+<span class="line"><span>void uni(int x,int y,int val){</span></span>
+<span class="line"><span>//把y合并到x上</span></span>
+<span class="line"><span>    int fx=fin(x),fy=fin(y);</span></span>
+<span class="line"><span>    if(fx==fy)return ;</span></span>
+<span class="line"><span>    </span></span>
+<span class="line"><span>    //ax+ay=val</span></span>
+<span class="line"><span>    //ax=vx-kx arx</span></span>
+<span class="line"><span>    //ay=vy-ky ary</span></span>
+<span class="line"><span>    //根据这三个表达式去求arx和ary的关系式</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    //输入x与y,实际合并fx与fy</span></span>
+<span class="line"><span>    //用fx表示fy</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    a[fy].val=(a[x].val+a[y].val-val)/a[y].k;</span></span>
+<span class="line"><span>    a[fy].k=a[x].k/a[y].k;</span></span>
+<span class="line"><span>    a[fy].fa=fx;</span></span>
+<span class="line"><span>  </span></span>
+<span class="line"><span>    hav[fy]=0;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>本题对于赋值和求值</span></span>
+<span class="line"><span>只需要持续维护根节点的值即可</span></span>
+<span class="line"><span>其他节点可以根据算式计算</span></span>
+<span class="line"><span>void up(int x,int val){</span></span>
+<span class="line"><span>//a[x]=val,根据关系式更新根节点的值</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    int fx=fin(x);</span></span>
+<span class="line"><span>    hav[fx]=1;</span></span>
+<span class="line"><span>    ans[fx]=(a[x].val-val)/a[x].k;</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>int getval(int x){</span></span>
+<span class="line"><span>//根据根节点的值求a[x]的值</span></span>
+<span class="line"><span>    int fx=fin(x);</span></span>
+<span class="line"><span>    if(!hav[fx])return INF;</span></span>
+<span class="line"><span>    return a[x].val-a[x].k*ans[fx];</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>对于求值的情况</span></span>
+<span class="line"><span>1.ax+ax=val</span></span>
+<span class="line"><span>2.ax和ay已经在一个并查集</span></span>
+<span class="line"><span>	如果属于同一个集合</span></span>
+<span class="line"><span>	那么,可以表述为矩阵</span></span>
+<span class="line"><span>	x   y   root   val</span></span>
+<span class="line"><span>	1        kx    vx</span></span>
+<span class="line"><span>		1    ky    vy</span></span>
+<span class="line"><span>	1   1          val</span></span>
+<span class="line"><span>如果kx+ky==0,两秩,判断无解或者不成立</span></span>
+<span class="line"><span>否则,三秩矩阵,可以计算</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>code:</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void solve(){</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    int n,m;</span></span>
+<span class="line"><span>    cin&gt;&gt;n&gt;&gt;m;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    for(int i=1;i&lt;=n;i++){</span></span>
+<span class="line"><span>    </span></span>
+<span class="line"><span>        a[i].fa=i;</span></span>
+<span class="line"><span>        a[i].val=0;</span></span>
+<span class="line"><span>        a[i].k=-1;</span></span>
+<span class="line"><span>        //a[i]= 0 - -1*a[i]</span></span>
+<span class="line"><span>        ans[i]=INF;</span></span>
+<span class="line"><span>        hav[i]=0;</span></span>
+<span class="line"><span>        </span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    int k=0;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    for(int i=1;i&lt;=m;i++){</span></span>
+<span class="line"><span>    </span></span>
+<span class="line"><span>        int x,y,val;</span></span>
+<span class="line"><span>        cin&gt;&gt;x&gt;&gt;y&gt;&gt;val;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        x=(x+k-1)%n +1;</span></span>
+<span class="line"><span>        y=(y+k-1)%n +1;</span></span>
+<span class="line"><span>        val=(val+k)%moc +1;</span></span>
+<span class="line"><span>        //题目中要求对x,y,val特殊处理</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        if(x==y){</span></span>
+<span class="line"><span>        //赋值或者判断正误</span></span>
+<span class="line"><span>            int xval=getval(x);</span></span>
+<span class="line"><span>            if(xval==INF){</span></span>
+<span class="line"><span>            </span></span>
+<span class="line"><span>                cout&lt;&lt;&quot;Yes&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                k++;</span></span>
+<span class="line"><span>                up(x,val);</span></span>
+<span class="line"><span>                </span></span>
+<span class="line"><span>            }else{</span></span>
+<span class="line"><span>                if(xval==val){</span></span>
+<span class="line"><span>                    cout&lt;&lt;&quot;Yes&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                    k++;</span></span>
+<span class="line"><span>                }else{</span></span>
+<span class="line"><span>                    cout&lt;&lt;&quot;No&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                }</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>            continue;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        int fx=fin(x),fy=fin(y);</span></span>
+<span class="line"><span>        </span></span>
+<span class="line"><span>        if(fx==fy){</span></span>
+<span class="line"><span>        //在相同的集合,求值或者判断正误</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            if(hav[fx]){</span></span>
+<span class="line"><span>                int xv=getval(x);</span></span>
+<span class="line"><span>                int yv=getval(y);</span></span>
+<span class="line"><span>                if(xv+yv==val*2){</span></span>
+<span class="line"><span>                    cout&lt;&lt;&quot;Yes&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                    k++;</span></span>
+<span class="line"><span>                }else{</span></span>
+<span class="line"><span>                    cout&lt;&lt;&quot;No&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                }</span></span>
+<span class="line"><span>            }else{</span></span>
+<span class="line"><span>            //现在三秩矩阵</span></span>
+<span class="line"><span>            //  x    y    root    val</span></span>
+<span class="line"><span>            //  1         kx      vx</span></span>
+<span class="line"><span>            //       1    ky      vy</span></span>
+<span class="line"><span>            //  1    1            val</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>                if(a[x].k+a[y].k==0){</span></span>
+<span class="line"><span>                    if(a[x].val+a[y].val==val*2){</span></span>
+<span class="line"><span>                        cout&lt;&lt;&quot;Yes&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                        k++;</span></span>
+<span class="line"><span>                    }else{</span></span>
+<span class="line"><span>                        cout&lt;&lt;&quot;No&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                    }</span></span>
+<span class="line"><span>                }</span></span>
+<span class="line"><span>                else{</span></span>
+<span class="line"><span>                    cout&lt;&lt;&quot;Yes&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                    k++;</span></span>
+<span class="line"><span>                    up(fx,(a[x].val+a[y].val-val*2)/(a[x].k+a[y].k));</span></span>
+<span class="line"><span>                }</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }  </span></span>
+<span class="line"><span>        else{</span></span>
+<span class="line"><span>        //在不同的集合</span></span>
+<span class="line"><span>            if(hav[fx]&amp;&amp;hav[fy]){</span></span>
+<span class="line"><span>            //都有值,值相等满足原有就合并</span></span>
+<span class="line"><span>                if(getval(x)+getval(y)==val*2){</span></span>
+<span class="line"><span>                    cout&lt;&lt;&quot;Yes&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                    k++;</span></span>
+<span class="line"><span>                    uni(x,y,val*2);</span></span>
+<span class="line"><span>                }else{</span></span>
+<span class="line"><span>                    cout&lt;&lt;&quot;No&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                }</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>            else{</span></span>
+<span class="line"><span>            //没有取值的约束,可以合并</span></span>
+<span class="line"><span>                cout&lt;&lt;&quot;Yes&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>                k++;</span></span>
+<span class="line"><span>                if(hav[fx]){</span></span>
+<span class="line"><span>                    uni(x,y,val*2);</span></span>
+<span class="line"><span>                }else if(hav[fy]){</span></span>
+<span class="line"><span>                    uni(y,x,val*2);</span></span>
+<span class="line"><span>                }else{</span></span>
+<span class="line"><span>                    uni(x,y,val*2);</span></span>
+<span class="line"><span>                }</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>// for(int i=1;i&lt;=n;i++){</span></span>
+<span class="line"><span>//     cout&lt;&lt;i&lt;&lt;&quot; &quot;&lt;&lt;a[i].val&lt;&lt;&quot; &quot;&lt;&lt;a[i].k&lt;&lt;&quot; &quot;&lt;&lt;a[i].fa&lt;&lt;endl;</span></span>
+<span class="line"><span>//     cout&lt;&lt;getval(i)&lt;&lt;endl;</span></span>
+<span class="line"><span>// }</span></span>
+<span class="line"><span>}</span></span></code></pre><div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0;"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><h2 id="题目" tabindex="-1"><a class="header-anchor" href="#题目"><span>题目</span></a></h2><p>#基础题四道 https://www.luogu.com.cn/problem/P3367</p><div class="language- line-numbers-mode" data-highlighter="shiki" data-ext="" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;"><pre class="shiki shiki-themes vitesse-light vitesse-dark vp-code"><code class="language-"><span class="line"><span>模板题</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>普通并查集会超时,50分</span></span>
+<span class="line"><span>加上路径压缩或按秩合并均可AC</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void solve(){</span></span>
+<span class="line"><span>	int n,m;</span></span>
+<span class="line"><span>    cin&gt;&gt;n&gt;&gt;m;</span></span>
+<span class="line"><span>    init();</span></span>
+<span class="line"><span>    while(m--){</span></span>
+<span class="line"><span>        int md,x,y;</span></span>
+<span class="line"><span>        cin&gt;&gt;md&gt;&gt;x&gt;&gt;y;</span></span>
+<span class="line"><span>        if(md==1){</span></span>
+<span class="line"><span>            uni(x,y);</span></span>
+<span class="line"><span>        }else{</span></span>
+<span class="line"><span>            int fx=fin(x),fy=fin(y);</span></span>
+<span class="line"><span>            if(fx==fy){</span></span>
+<span class="line"><span>                cout&lt;&lt;&quot;Y&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>            }else{</span></span>
+<span class="line"><span>                cout&lt;&lt;&quot;N&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre><div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0;"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>https://www.luogu.com.cn/problem/P3366</p><div class="language- line-numbers-mode" data-highlighter="shiki" data-ext="" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;"><pre class="shiki shiki-themes vitesse-light vitesse-dark vp-code"><code class="language-"><span class="line"><span>生成树 判断点是否已经加入</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>struct edge{</span></span>
+<span class="line"><span>    int l,r,val;</span></span>
+<span class="line"><span>}e[N];</span></span>
+<span class="line"><span>bool cmp(edge&amp;a,edge&amp;b){</span></span>
+<span class="line"><span>    return a.val&lt;b.val;</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>int bc[N];</span></span>
+<span class="line"><span>int find(int x){</span></span>
+<span class="line"><span>    if(x==bc[x])return x;</span></span>
+<span class="line"><span>    return bc[x]=find(bc[x]);</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>int n,m;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>signed main(){</span></span>
+<span class="line"><span>    cin&gt;&gt;n&gt;&gt;m;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    for(int i=1;i&lt;=n;i++){</span></span>
+<span class="line"><span>        bc[i]=i;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    for(int i=1;i&lt;=m;i++){</span></span>
+<span class="line"><span>        cin&gt;&gt;e[i].l&gt;&gt;e[i].r&gt;&gt;e[i].val;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    sort(e+1,e+1+m,cmp);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    int num=0;</span></span>
+<span class="line"><span>    int ans=0;</span></span>
+<span class="line"><span>    for(int i=1;i&lt;=m;i++){</span></span>
+<span class="line"><span>        int ll=find(e[i].l);</span></span>
+<span class="line"><span>        int rr=find(e[i].r);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        if(ll==rr)continue;</span></span>
+<span class="line"><span>        bc[ll]=rr;</span></span>
+<span class="line"><span>        //很简单的判断</span></span>
+<span class="line"><span>        </span></span>
+<span class="line"><span>        ans=ans+e[i].val;</span></span>
+<span class="line"><span>        num++;</span></span>
+<span class="line"><span>        if(num==n-1)break;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    if(num==n-1)cout&lt;&lt;ans&lt;&lt;endl;</span></span>
+<span class="line"><span>    else cout&lt;&lt;&quot;orz&quot;&lt;&lt;endl;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>}</span></span></code></pre><div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0;"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>https://www.luogu.com.cn/problem/P1621</p><div class="language- line-numbers-mode" data-highlighter="shiki" data-ext="" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;"><pre class="shiki shiki-themes vitesse-light vitesse-dark vp-code"><code class="language-"><span class="line"><span>加上一些条件判断的简单并查集使用</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>int bc[N];</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>bool is[N];</span></span>
+<span class="line"><span>vector&lt;int&gt;prime;</span></span>
+<span class="line"><span>vector&lt;int&gt;pr;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>int l,r,p;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void pre(){</span></span>
+<span class="line"><span>//欧拉筛求所有素数</span></span>
+<span class="line"><span>    for(int i=2;i&lt;N;i++){</span></span>
+<span class="line"><span>        if(!is[i]){</span></span>
+<span class="line"><span>            prime.push_back(i);</span></span>
+<span class="line"><span>            if(i&gt;=p)pr.push_back(i);</span></span>
+<span class="line"><span>            //pr记录大于p的素数</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>        for(int j=0;j&lt;prime.size()&amp;&amp;prime[j]*i&lt;N;j++){</span></span>
+<span class="line"><span>            is[prime[j]*i]=1;</span></span>
+<span class="line"><span>            if(i%prime[j]==0)break;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>int find(int x){</span></span>
+<span class="line"><span>    if(bc[x]==x)return x;</span></span>
+<span class="line"><span>    else return bc[x]=find(bc[x]);</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>signed main(){</span></span>
+<span class="line"><span>ios::sync_with_stdio(0),cin.tie(0),cout.tie(0);</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    cin&gt;&gt;l&gt;&gt;r&gt;&gt;p;</span></span>
+<span class="line"><span>    </span></span>
+<span class="line"><span>    pre();</span></span>
+<span class="line"><span>    </span></span>
+<span class="line"><span>    for(int i=1;i&lt;=1e5;i++){</span></span>
+<span class="line"><span>        bc[i]=i;</span></span>
+<span class="line"><span>        //初始化</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>	//埃氏筛时间复杂度O(lognlogn)</span></span>
+<span class="line"><span>    for(auto t:pr){</span></span>
+<span class="line"><span>        int fs=0;</span></span>
+<span class="line"><span>        for(int i=t;i&lt;=r;i+=t){</span></span>
+<span class="line"><span>            if(i&lt;l)continue;</span></span>
+<span class="line"><span>            if(!fs)fs=i;</span></span>
+<span class="line"><span>            if(find(i)!=find(fs)){</span></span>
+<span class="line"><span>                bc[find(i)]=find(fs);</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    int ans=0;</span></span>
+<span class="line"><span>    for(int i=l;i&lt;=r;i++){</span></span>
+<span class="line"><span>        if(i==bc[i])ans++;</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    cout&lt;&lt;ans&lt;&lt;endl;</span></span>
+<span class="line"><span>}</span></span></code></pre><div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0;"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>https://www.luogu.com.cn/problem/P3820</p><div class="language- line-numbers-mode" data-highlighter="shiki" data-ext="" style="--shiki-light:#393a34;--shiki-dark:#dbd7caee;--shiki-light-bg:#ffffff;--shiki-dark-bg:#121212;"><pre class="shiki shiki-themes vitesse-light vitesse-dark vp-code"><code class="language-"><span class="line"><span>并查集记录数量+不能随意改变现有并查集节点</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>const int N=2e6 +9;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>int f[N],sz[N];</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>int fin(int x){</span></span>
+<span class="line"><span>    if(x==f[x])return x;</span></span>
+<span class="line"><span>    return f[x]=fin(f[x]);</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void uni(int x,int y){</span></span>
+<span class="line"><span>    int fx=fin(x),fy=fin(y);</span></span>
+<span class="line"><span>    if(fx==fy)return ;</span></span>
+<span class="line"><span>    f[fx]=fy;</span></span>
+<span class="line"><span>    sz[fy]+=sz[fx];</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void spl(int x){</span></span>
+<span class="line"><span>//不会破坏联通,所以可以直接减</span></span>
+<span class="line"><span>    int fx=fin(x);</span></span>
+<span class="line"><span>    sz[fx]--;</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>int n,m;</span></span>
+<span class="line"><span>int las;</span></span>
+<span class="line"><span>int mp[N];</span></span>
+<span class="line"><span>int dx[4]={0,0,1,-1};</span></span>
+<span class="line"><span>int dy[4]={1,-1,0,0};</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>int getind(int x,int y){</span></span>
+<span class="line"><span>//二维映射到一维</span></span>
+<span class="line"><span>    return (x-1)*m+y;</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>void solve(){</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    cin&gt;&gt;n&gt;&gt;m;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    for(int i=1;i&lt;=n;i++){</span></span>
+<span class="line"><span>        for(int j=1;j&lt;=m;j++){</span></span>
+<span class="line"><span>            int ind=getind(i,j);</span></span>
+<span class="line"><span>            char c;</span></span>
+<span class="line"><span>            cin&gt;&gt;c;</span></span>
+<span class="line"><span>            if(c==&#39;.&#39;)mp[ind]=ind;</span></span>
+<span class="line"><span>            //mp记录这个位置对应的并查集标号</span></span>
+<span class="line"><span>            //后面使用新增避免破坏原树形结构</span></span>
+<span class="line"><span>            else mp[ind]=0;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>            sz[ind]=1;</span></span>
+<span class="line"><span>            f[ind]=ind;</span></span>
+<span class="line"><span>            las=ind+1;</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    for(int i=1;i&lt;=n;i++){</span></span>
+<span class="line"><span>        for(int j=1;j&lt;=m;j++){</span></span>
+<span class="line"><span>            int ind=getind(i,j);</span></span>
+<span class="line"><span>            if(mp[ind]){</span></span>
+<span class="line"><span>                for(int k=0;k&lt;4;k++){</span></span>
+<span class="line"><span>                    int x=i+dx[k];</span></span>
+<span class="line"><span>                    int y=j+dy[k];</span></span>
+<span class="line"><span>                    if(x&gt;0&amp;&amp;x&lt;=n&amp;&amp;y&gt;0&amp;&amp;y&lt;=m&amp;&amp;mp[getind(x,y)]){</span></span>
+<span class="line"><span>		                uni(ind,getind(x,y));                     </span></span>
+<span class="line"><span>		                //合并现有温泉</span></span>
+<span class="line"><span>                    }</span></span>
+<span class="line"><span>                }</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    int q;</span></span>
+<span class="line"><span>    cin&gt;&gt;q;</span></span>
+<span class="line"><span>    while(q--){</span></span>
+<span class="line"><span>        int md,cs;</span></span>
+<span class="line"><span>        cin&gt;&gt;md&gt;&gt;cs;</span></span>
+<span class="line"><span>        if(md==1){</span></span>
+<span class="line"><span>            int ans=0,ansi=1;</span></span>
+<span class="line"><span>            for(int i=1;i&lt;=cs;i++){</span></span>
+<span class="line"><span>                int a,b;</span></span>
+<span class="line"><span>                cin&gt;&gt;a&gt;&gt;b;</span></span>
+<span class="line"><span>                int ind=getind(a,b);</span></span>
+<span class="line"><span>                if(mp[ind]&gt;0&amp;&amp;sz[fin(mp[ind])]&gt;ans){</span></span>
+<span class="line"><span>                //mp不为0的时候,存放的是它的并查集下标</span></span>
+<span class="line"><span>                //没修改是ind,被修改是mp[ind](也就是某个las)</span></span>
+<span class="line"><span>                    ans=sz[fin(mp[ind])];</span></span>
+<span class="line"><span>                    ansi=i;</span></span>
+<span class="line"><span>                }</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>            cout&lt;&lt;ansi&lt;&lt;endl;</span></span>
+<span class="line"><span>        }else{</span></span>
+<span class="line"><span>            for(int i=1;i&lt;=cs;i++){</span></span>
+<span class="line"><span>                int a,b;</span></span>
+<span class="line"><span>                cin&gt;&gt;a&gt;&gt;b;</span></span>
+<span class="line"><span>                int ind=getind(a,b);</span></span>
+<span class="line"><span>                if(mp[ind]&gt;0){</span></span>
+<span class="line"><span>                    spl(mp[ind]);</span></span>
+<span class="line"><span>                    mp[ind]=0;</span></span>
+<span class="line"><span>                }else{</span></span>
+<span class="line"><span>                    mp[ind]=las++;</span></span>
+<span class="line"><span>                    int nw=mp[ind];</span></span>
+<span class="line"><span>                    sz[nw]=1;</span></span>
+<span class="line"><span>                    f[nw]=nw;</span></span>
+<span class="line"><span>    /* </span></span>
+<span class="line"><span>        这里需要新建                   </span></span>
+<span class="line"><span>        比如原并查集下面还有元素</span></span>
+<span class="line"><span>        如果直接修改原并查集,那么其下方的元素无法正确指向根节点        </span></span>
+<span class="line"><span>    */</span></span>
+<span class="line"><span>                    </span></span>
+<span class="line"><span>                    </span></span>
+<span class="line"><span>                    for(int k=0;k&lt;4;k++){</span></span>
+<span class="line"><span>                        int x=a+dx[k];</span></span>
+<span class="line"><span>                        int y=b+dy[k];</span></span>
+<span class="line"><span>                        if(x&gt;0&amp;&amp;x&lt;=n&amp;&amp;y&gt;0&amp;&amp;y&lt;=m&amp;&amp;mp[getind(x,y)]){</span></span>
+<span class="line"><span>                            uni(nw,mp[getind(x,y)]);                       </span></span>
+<span class="line"><span>                        }</span></span>
+<span class="line"><span>                    }</span></span>
+<span class="line"><span>                    </span></span>
+<span class="line"><span>                }</span></span>
+<span class="line"><span>            }</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre><div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0;"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div></div></div><button class="copy-article" aria-live="polite">复制文章链接</button><!--[--><nav class="adjacent" aria-label="连续阅读"><a href="/Pro/article/5c4da7fa/" class=""><!--[--><small>上一篇</small>组合数学<!--]--></a><a href="/Pro/article/d3c93b3e/" class="next"><!--[--><small>下一篇</small>树链剖分<!--]--></a></nav><!--]--></article></main><aside class="outline" aria-label="文章大纲" style=""><div class="outline-title">文章大纲 <span>0%</span></div><progress value="0" max="100" aria-label="阅读进度"></progress><div class="outline-links"><!--[--><!--]--><button>并查集</button></div></aside><button class="side-switch right-switch" aria-label="收起大纲" aria-expanded="true" title="收起大纲">›</button><div class="reading-tools"><button class="both">收起两侧</button><button aria-label="返回顶部" title="返回顶部">↑</button></div><!--]--></div></div><!--[--><!--]--><!--]--></div><script type="module" src="/Pro/assets/app-CBg14Ccd.js" defer></script></body></html>
