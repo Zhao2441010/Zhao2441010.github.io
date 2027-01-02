@@ -11,7 +11,7 @@ const { image, fade, pro } = useBackground('/')
   <div class="site-shell">
     <SiteHeader />
     <main class="home">
-      <div v-if="image || pro" class="panorama" :class="{ original: pro, fade, empty: !image }" aria-hidden="true"
+      <div v-if="image || pro" class="panorama" :class="{ fade, empty: !image }" aria-hidden="true"
            :style="image ? { backgroundImage: 'url(' + image + ')' } : undefined" />
       <nav aria-label="知识库入口">
         <VersionLink v-for="item in domains" :key="item.path" :to="item.path"
@@ -38,8 +38,10 @@ const { image, fade, pro } = useBackground('/')
   padding: 24px 12px;
 }
 
-.home .panorama { background-position: left bottom; }
-.home .original { position: absolute; }
+.home .panorama {
+  position: absolute;
+  background-position: left bottom;
+}
 
 nav {
   display: grid;
